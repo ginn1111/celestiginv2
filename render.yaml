@@ -1,0 +1,35 @@
+# Render Blueprint for the API (https://render.com/docs/blueprint-spec).
+# Create it once: Render dashboard -> New -> Blueprint -> this repo.
+# Render prompts for every `sync: false` value on creation.
+#
+# Deploys are manual through `scripts/deploy.sh api`, which calls this
+# service's deploy hook. Copy the hook URL from Settings -> Deploy Hook into
+# RENDER_DEPLOY_HOOK_URL in .env.production.
+services:
+  - type: web
+    name: celestigin-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerContext: ./apps/api
+    dockerfilePath: ./apps/api/Dockerfile
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: WEB_CONCURRENCY
+        value: "1"
+      # Supabase -> Connect -> Transaction pooler (port 6543). Prepared statements must be off.
+      - key: DATABASE_URL
+        sync: false
+      - key: CELES_MODEL
+        sync: false
+      - key: ENRICH_MODEL
+        sync: false
+      # Rename to the variable your LLM provider's SDK reads.
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ACCESSTRADE_ACCESS_KEY
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false

@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Deploy Celestigin to production.
+#
+#   scripts/deploy.sh [all|api|web]     (default: all)
+#
+#   api      trigger the Render deploy hook (Render builds apps/api from git)
+#   web      build the OpenNext Worker from this checkout and deploy it to Cloudflare
+#   all      api -> web
+#
+# Credentials come from .env.production (copy .env.production.example), or the
+# file named by DEPLOY_ENV_FILE. Test the same builds first with compose.prod.yaml.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+env_file="${DEPLOY_ENV_FILE:-$root/.env.production}"
+
+die() { printf 'deploy: %s\n' "$*" >&2; exit 1; }
+log() { printf '\n==> %s\n' "$*"; }
+
+require() {
+  local name
+  for name; do
+    [[ -n ${!name:-} ]] || die "$name is empty in $env_file"
+  done
+}
+
+# Render builds from git and Cloudflare from this checkout, so both must be
+# the pushed commit.
+require_pushed() {
+  [[ -z $(git -C "$root" status --porcelain) ]] || die "working tree is dirty; commit or stash first"
+  git -C "$root" fetch --quiet origin "$DEPLOY_BRANCH"
+  local head remote
+  head=$(git -C "$root" rev-parse HEAD)
+  remote=$(git -C "$root" rev-parse "origin/$DEPLOY_BRANCH")
+  [[ $head == "$remote" ]] || die "HEAD $head is not origin/$DEPLOY_BRANCH $remote; push or check out $DEPLOY_BRANCH"
+}
+
+deploy_api() {
+  log "Triggering Render deploy of origin/$DEPLOY_BRANCH"
+  curl --fail-with-body --silent --show-error --request POST "$RENDER_DEPLOY_HOOK_URL"
+  printf '\nRender is building; follow it in the dashboard. Health check: %s/api/health\n' "$API_ORIGIN"
+}
+
+deploy_web() {
+  log "Building and deploying the Cloudflare Worker (API_ORIGIN=$API_ORIGIN)"
+  (
+    cd "$root/apps/web"
+    pnpm install --frozen-lockfile
+    pnpm exec opennextjs-cloudflare build
+    pnpm exec opennextjs-cloudflare deploy
+  )
+}
+
+target="${1:-all}"
+case $target in
+  all) needs=(RENDER_DEPLOY_HOOK_URL API_ORIGIN CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID) ;;
+  api) needs=(RENDER_DEPLOY_HOOK_URL API_ORIGIN) ;;
+  web) needs=(API_ORIGIN CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID) ;;
+  *) die "usage: scripts/deploy.sh [all|api|web]" ;;
+esac
+
+[[ -f $env_file ]] || die "missing $env_file; copy .env.production.example and fill it in"
+set -a
+# shellcheck source=/dev/null
+source "$env_file"
+set +a
+: "${DEPLOY_BRANCH:=main}"
+
+require "${needs[@]}"
+require_pushed
+
+case $target in
+  all) deploy_api; deploy_web ;;
+  api) deploy_api ;;
+  web) deploy_web ;;
+esac
