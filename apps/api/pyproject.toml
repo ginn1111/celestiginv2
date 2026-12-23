@@ -1,0 +1,73 @@
+[project]
+name = "celestigin"
+version = "0.1.0"
+description = "Celestigin API and the Celes agent"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]>=0.168.4",
+]
+
+[dependency-groups]
+dev = [
+    "pip-audit>=2.10.1",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-socket>=0.8.1",
+    "ruff>=0.17.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[tool.fastapi]
+entrypoint = "celestigin.http.app:app"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F", "I", "N", "UP", "B", "C4", "SIM", "PT", "RUF",
+  "ASYNC", # blocking calls inside async code
+  "S",     # flake8-bandit: security
+  "TID",   # banned imports, see banned-api below
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"] # assert is how pytest works
+
+# Models load only through `init_chat_model` with ids from env, so tests can swap in fakes
+# and the provider stays a config change. Experimental and community packages ship
+# code-execution and shell tools an agent must never be handed.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"openai".msg = "Load models with init_chat_model and an id from env."
+"anthropic".msg = "Load models with init_chat_model and an id from env."
+"google.genai".msg = "Load models with init_chat_model and an id from env."
+"langchain_openai".msg = "Load models with init_chat_model and an id from env."
+"langchain_anthropic".msg = "Load models with init_chat_model and an id from env."
+"langchain_google_genai".msg = "Load models with init_chat_model and an id from env."
+"langchain_google_vertexai".msg = "Load models with init_chat_model and an id from env."
+"langchain_experimental".msg = "Ships code-execution tools; agent tools live in celes/."
+"langchain_community".msg = "Ships shell and code-execution tools; agent tools live in celes/."
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# No test may open a network socket: LLMs, AccessTrade and oEmbed are faked or replayed.
+addopts = [
+  "--import-mode=importlib",
+  "--strict-markers",
+  "--strict-config",
+  "--disable-socket",
+  "--allow-unix-socket",
+]
+xfail_strict = true
