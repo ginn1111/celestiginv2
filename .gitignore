@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Pinned tool binaries (scripts/gitleaks.sh)
+.tools/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.pip-audit-cache/
+
+# Node
+node_modules/
+.pnpm-store/
