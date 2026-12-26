@@ -41,6 +41,7 @@ export function HomeContent() {
           <Link href="/quiz">{t("start.quiz")}</Link>
         </section>
       )}
+      <Link href="/settings">{t("settings.link")}</Link>
     </>
   );
 }
