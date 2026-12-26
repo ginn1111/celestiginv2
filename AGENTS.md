@@ -1,6 +1,6 @@
 # Repository Guidelines
 
-> **Status: scaffold.** The API serves `/api/health` and `/api/me`, has Postgres with Alembic migrations and anonymous sessions, and the web app is a shell. Verification lanes, CI, Docker and deploy tooling exist; no product modules exist yet. When you change the stack, layout or commands, update this file, `ARCHITECTURE.md` or `RULES.md` in the same change. Do not document something as working until it is in the repo.
+> **Status: scaffold.** The API serves `/api/health`, `/api/me` and the Quiz and Season Profile routes under `/api/profiles`, has Postgres with Alembic migrations and anonymous sessions, and the web app is a shell. Verification lanes, CI, Docker and deploy tooling exist; the `profile` module (Season table, Quiz scoring, `effective_profile`, Season Profiles) exists; the rest of the product does not yet. When you change the stack, layout or commands, update this file, `ARCHITECTURE.md` or `RULES.md` in the same change. Do not document something as working until it is in the repo.
 
 - **`ARCHITECTURE.md`**: read before adding or moving a module, route, graph node, seam or dependency. It covers the tech stack, system shape and directory layout per side.
 - **`RULES.md`**: read before writing code on any side. It covers conventions for all sides, frontend, backend and agent, including the required test cases.
@@ -65,14 +65,14 @@ pnpm build
 pnpm lint
 pnpm typecheck                        # tsc --noEmit
 pnpm gen:api                          # dump the schema via `uv run` (no server needed), then openapi-typescript
-pnpm test:e2e                         # playwright test
+pnpm test:e2e                         # playwright test; starts the API (needs DATABASE_URL, migrates it) and the web build
 ```
 
 Secrets go in `.env` files that git ignores: `DATABASE_URL`, `APP_ENV`, `CELES_MODEL`, `ENRICH_MODEL`, the LLM provider key, `ACCESSTRADE_ACCESS_KEY` and `ADMIN_TOKEN`. Keep `.env.example` up to date.
 
 ## Runtime/Tooling Preferences
 
-- Web i18n: Vietnamese default, English switch, strings in `apps/web/lib/i18n/messages.ts`; the choice sits in `localStorage` and applies after hydration, so pages stay prerendered. `pnpm gen:api` writes `lib/api/openapi.json` and `lib/api/schema.d.ts` (both committed; rerun after any API route or model change). Playwright reads its port from `E2E_PORT` (default 3100).
+- Web i18n: Vietnamese default, English switch, strings in `apps/web/lib/i18n/messages.ts`; the choice sits in `localStorage` and applies after hydration, so pages stay prerendered. `pnpm gen:api` writes `lib/api/openapi.json` and `lib/api/schema.d.ts` (both committed; rerun after any API route or model change). Playwright reads its port from `E2E_PORT` (default 3100), runs the API on `E2E_API_PORT` (default `E2E_PORT` + 1000) against `DATABASE_URL`, and builds the web with `API_ORIGIN` pointing at it.
 - Python ≥ 3.12 with **uv**. Node ≥ 20 LTS with **pnpm**. Do not commit other lockfiles.
 - The Workers free plan allows 10 ms CPU per request, so keep SSR thin and prerender static pages.
 - Season palettes live in one data table in code. Compare colors with CIEDE2000 in CIELAB through a maintained color library (e.g. `coloraide`). Do not compare raw RGB hex or hand-roll ΔE math.

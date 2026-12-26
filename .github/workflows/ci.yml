@@ -50,8 +50,27 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
+    # Playwright starts the real API (migrated Postgres) next to the web build.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: celestigin
+          POSTGRES_PASSWORD: celestigin
+          POSTGRES_DB: celestigin
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U celestigin -d celestigin"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://celestigin:celestigin@localhost:5432/celestigin
     steps:
       - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
       - uses: pnpm/action-setup@v6
         with:
           package_json_file: apps/web/package.json

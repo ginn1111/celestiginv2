@@ -1,0 +1,193 @@
+from typing import Any
+
+import psycopg
+import pytest
+from fastapi.testclient import TestClient
+from tests.profile.test_effective_profile import PINNED, TIES
+
+from celestigin.profile import SEASON_TABLE, Season
+
+pytestmark = pytest.mark.allow_hosts(["127.0.0.1", "::1", "localhost"])
+
+_KEYS = ("vein", "jewelry", "sun", "depth", "contrast")
+
+
+def _body(answers: tuple[str, ...]) -> dict[str, str]:
+    return dict(zip(_KEYS, answers, strict=True))
+
+
+def _rows(db_conn: psycopg.Connection) -> list[tuple[Any, ...]]:
+    return db_conn.execute(
+        "SELECT season, is_active, found_by, suggested_season FROM season_profiles ORDER BY season"
+    ).fetchall()
+
+
+def test_a_visitor_with_no_profile_has_no_active_profile(api_client: TestClient) -> None:
+    response = api_client.get("/api/profiles/active")
+
+    assert response.status_code == 200
+    assert response.json() == {"profile": None}
+
+
+@pytest.mark.parametrize(("season", "answers"), PINNED.items(), ids=lambda v: str(v))
+def test_quiz_saves_the_expected_season_as_the_active_profile(
+    api_client: TestClient, db_conn: psycopg.Connection, season: Season, answers: tuple[str, ...]
+) -> None:
+    response = api_client.post("/api/profiles/quiz", json=_body(answers))
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "saved"
+    profile = body["profile"]
+    assert profile["season"] == season
+    assert profile["is_active"] is True
+    assert profile["found_by"] == "quiz"
+    assert profile["suggested_season"] == season
+    assert {"undertone", "value", "chroma"} == set(profile["axes"])
+    entry = SEASON_TABLE[season]
+    assert profile["name_en"] == entry.name_en
+    assert profile["name_vi"] == entry.name_vi
+    assert [c["hex"] for c in profile["palette"]] == [c.hex for c in entry.palette]
+    assert [c["hex"] for c in profile["avoid"]] == [c.hex for c in entry.avoid]
+    assert _rows(db_conn) == [(season.value, True, "quiz", season.value)]
+    assert api_client.get("/api/profiles/active").json()["profile"]["id"] == profile["id"]
+
+
+@pytest.mark.parametrize(("answers", "candidates"), TIES.items(), ids=lambda v: str(v))
+def test_a_tie_returns_both_candidates_and_saves_nothing(
+    api_client: TestClient,
+    db_conn: psycopg.Connection,
+    answers: tuple[str, ...],
+    candidates: tuple[Season, Season],
+) -> None:
+    response = api_client.post("/api/profiles/quiz", json=_body(answers))
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "needs_choice"
+    assert tuple(c["season"] for c in body["candidates"]) == candidates
+    assert body["candidates"][0]["name_vi"] == SEASON_TABLE[candidates[0]].name_vi
+    assert _rows(db_conn) == []
+    assert api_client.get("/api/profiles/active").json() == {"profile": None}
+
+
+def test_picking_a_candidate_saves_it_as_active(
+    api_client: TestClient, db_conn: psycopg.Connection
+) -> None:
+    answers, (first, second) = next(iter(TIES.items()))
+
+    response = api_client.post(
+        "/api/profiles/quiz/pick", json={"answers": _body(answers), "season": second}
+    )
+
+    assert response.status_code == 200
+    profile = response.json()["profile"]
+    assert profile["season"] == second
+    assert profile["is_active"] is True
+    assert profile["found_by"] == "quiz"
+    assert _rows(db_conn) == [(second.value, True, "quiz", second.value)]
+    assert first != second
+
+
+def test_picking_a_season_that_is_not_a_candidate_is_rejected(
+    api_client: TestClient, db_conn: psycopg.Connection
+) -> None:
+    answers = next(iter(TIES))
+
+    response = api_client.post(
+        "/api/profiles/quiz/pick", json={"answers": _body(answers), "season": "deep_autumn"}
+    )
+
+    assert response.status_code == 422
+    assert _rows(db_conn) == []
+
+
+def test_a_clear_result_accepts_a_pick_of_that_season_only(api_client: TestClient) -> None:
+    answers = PINNED[Season.SOFT_AUTUMN]
+
+    wrong = api_client.post(
+        "/api/profiles/quiz/pick", json={"answers": _body(answers), "season": "soft_summer"}
+    )
+    right = api_client.post(
+        "/api/profiles/quiz/pick", json={"answers": _body(answers), "season": "soft_autumn"}
+    )
+
+    assert wrong.status_code == 422
+    assert right.status_code == 200
+
+
+def test_a_suggestion_for_an_owned_season_activates_the_existing_profile(
+    api_client: TestClient, db_conn: psycopg.Connection
+) -> None:
+    first = api_client.post("/api/profiles/quiz", json=_body(PINNED[Season.SOFT_AUTUMN])).json()
+    api_client.post("/api/profiles/quiz", json=_body(PINNED[Season.DEEP_WINTER]))
+    assert [r[:2] for r in _rows(db_conn)] == [("deep_winter", True), ("soft_autumn", False)]
+    db_conn.execute("UPDATE season_profiles SET nickname = 'Mẹ' WHERE season = 'soft_autumn'")
+    db_conn.commit()
+
+    again = api_client.post("/api/profiles/quiz", json=_body(PINNED[Season.SOFT_AUTUMN])).json()
+
+    assert again["profile"]["id"] == first["profile"]["id"]
+    assert again["profile"]["nickname"] == "Mẹ"
+    assert [r[:2] for r in _rows(db_conn)] == [("deep_winter", False), ("soft_autumn", True)]
+
+
+def test_a_new_quiz_replaces_the_stored_suggestion_of_a_quiz_profile(
+    api_client: TestClient, db_conn: psycopg.Connection
+) -> None:
+    api_client.post("/api/profiles/quiz", json=_body(PINNED[Season.SOFT_AUTUMN]))
+    changed = {**_body(PINNED[Season.SOFT_AUTUMN]), "jewelry": "gold"}
+
+    response = api_client.post("/api/profiles/quiz", json=changed)
+
+    assert response.json()["profile"]["season"] == "soft_autumn"
+    stored = db_conn.execute("SELECT suggestion_input FROM season_profiles").fetchone()
+    assert stored is not None
+    assert stored[0]["answers"]["jewelry"] == "gold"
+
+
+def test_an_override_profile_keeps_how_it_was_found(
+    api_client: TestClient, db_conn: psycopg.Connection
+) -> None:
+    api_client.post("/api/profiles/quiz", json=_body(PINNED[Season.SOFT_AUTUMN]))
+    db_conn.execute(
+        "UPDATE season_profiles SET found_by = 'override', suggested_season = 'true_autumn'"
+    )
+    db_conn.commit()
+
+    api_client.post("/api/profiles/quiz", json=_body(PINNED[Season.SOFT_AUTUMN]))
+
+    assert _rows(db_conn) == [("soft_autumn", True, "override", "true_autumn")]
+
+
+def test_profiles_belong_to_the_session(api_client: TestClient, database_url: str) -> None:
+    api_client.post("/api/profiles/quiz", json=_body(PINNED[Season.SOFT_AUTUMN]))
+    from celestigin.http.app import create_app
+
+    with TestClient(create_app(database_url)) as other:
+        assert other.get("/api/profiles/active").json() == {"profile": None}
+
+
+def test_unknown_answers_are_rejected(api_client: TestClient) -> None:
+    body = _body(PINNED[Season.SOFT_AUTUMN]) | {"vein": "purple"}
+
+    assert api_client.post("/api/profiles/quiz", json=body).status_code == 422
+
+
+def test_the_database_allows_one_profile_per_season_and_one_active(
+    api_client: TestClient, db_conn: psycopg.Connection
+) -> None:
+    api_client.post("/api/profiles/quiz", json=_body(PINNED[Season.SOFT_AUTUMN]))
+    user_id = db_conn.execute("SELECT user_id FROM season_profiles").fetchone()
+    assert user_id is not None
+    insert = (
+        "INSERT INTO season_profiles (id, user_id, season, found_by, suggested_season,"
+        " suggestion_input, axes, is_active)"
+        " VALUES (gen_random_uuid(), %s, %s, 'quiz', %s, '{}', '{}', %s)"
+    )
+
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        db_conn.execute(insert, (user_id[0], "soft_autumn", "soft_autumn", False))
+    db_conn.rollback()
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        db_conn.execute(insert, (user_id[0], "deep_winter", "deep_winter", True))

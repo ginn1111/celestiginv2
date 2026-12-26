@@ -22,10 +22,316 @@
           }
         }
       }
+    },
+    "/api/me": {
+      "get": {
+        "summary": "Me",
+        "operationId": "me_api_me_get",
+        "parameters": [
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles/active": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Active Profile",
+        "description": "The user's Active Profile, or `profile: null` when they have none (show the start screen).",
+        "operationId": "active_profile_api_profiles_active_get",
+        "parameters": [
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActiveProfile"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles/quiz": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Submit Quiz",
+        "description": "Score the Quiz. One clear Season is saved at once and becomes the Active Profile; two\nwithin the tie margin are returned unsaved.",
+        "operationId": "submit_quiz_api_profiles_quiz_post",
+        "parameters": [
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizAnswers"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Saved"
+                    },
+                    {
+                      "$ref": "#/components/schemas/NeedsChoice"
+                    }
+                  ],
+                  "title": "Response Submit Quiz Api Profiles Quiz Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles/quiz/pick": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Pick Quiz Candidate",
+        "description": "Save one of the two tied Seasons. The answers are scored again, so only a candidate of\nthat Suggestion (or its single clear Season) is accepted.",
+        "operationId": "pick_quiz_candidate_api_profiles_quiz_pick_post",
+        "parameters": [
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizPick"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ActiveProfile": {
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile"
+        ],
+        "title": "ActiveProfile"
+      },
+      "AxisPositions": {
+        "properties": {
+          "undertone": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": -1.0,
+            "title": "Undertone"
+          },
+          "value": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": -1.0,
+            "title": "Value"
+          },
+          "chroma": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": -1.0,
+            "title": "Chroma"
+          }
+        },
+        "type": "object",
+        "required": [
+          "undertone",
+          "value",
+          "chroma"
+        ],
+        "title": "AxisPositions",
+        "description": "Where a person sits on each axis, -1..1.\n\n``-1`` is the left end of the slider (cool, light, soft) and ``1`` the right end (warm, deep,\nbright), matching ``SliderReadings`` in the Season table."
+      },
+      "Contrast": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "title": "Contrast",
+        "description": "How strongly the hair and eyes stand out against the skin."
+      },
+      "Depth": {
+        "type": "string",
+        "enum": [
+          "light",
+          "medium",
+          "dark"
+        ],
+        "title": "Depth",
+        "description": "How light or dark the hair and eyes are."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
       "Health": {
         "properties": {
           "status": {
@@ -39,6 +345,321 @@
           "status"
         ],
         "title": "Health"
+      },
+      "Jewelry": {
+        "type": "string",
+        "enum": [
+          "silver",
+          "gold",
+          "both"
+        ],
+        "title": "Jewelry"
+      },
+      "Me": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id"
+        ],
+        "title": "Me"
+      },
+      "NeedsChoice": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "needs_choice",
+            "title": "Status",
+            "default": "needs_choice"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonName"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "axes": {
+            "$ref": "#/components/schemas/AxisPositions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidates",
+          "axes"
+        ],
+        "title": "NeedsChoice",
+        "description": "Two Seasons are too close to call. Nothing is saved; send `QuizPick` to choose."
+      },
+      "ProfileOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "season": {
+            "$ref": "#/components/schemas/Season"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "name_vi": {
+            "type": "string",
+            "title": "Name Vi"
+          },
+          "found_by": {
+            "type": "string",
+            "enum": [
+              "quiz",
+              "selfie",
+              "override"
+            ],
+            "title": "Found By"
+          },
+          "suggested_season": {
+            "$ref": "#/components/schemas/Season"
+          },
+          "nickname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nickname"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Used At"
+          },
+          "axes": {
+            "$ref": "#/components/schemas/AxisPositions"
+          },
+          "palette": {
+            "items": {
+              "$ref": "#/components/schemas/Swatch"
+            },
+            "type": "array",
+            "title": "Palette"
+          },
+          "avoid": {
+            "items": {
+              "$ref": "#/components/schemas/Swatch"
+            },
+            "type": "array",
+            "title": "Avoid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "season",
+          "name_en",
+          "name_vi",
+          "found_by",
+          "suggested_season",
+          "nickname",
+          "is_active",
+          "last_used_at",
+          "axes",
+          "palette",
+          "avoid"
+        ],
+        "title": "ProfileOut"
+      },
+      "QuizAnswers": {
+        "properties": {
+          "vein": {
+            "$ref": "#/components/schemas/Vein"
+          },
+          "jewelry": {
+            "$ref": "#/components/schemas/Jewelry"
+          },
+          "sun": {
+            "$ref": "#/components/schemas/Sun"
+          },
+          "depth": {
+            "$ref": "#/components/schemas/Depth"
+          },
+          "contrast": {
+            "$ref": "#/components/schemas/Contrast"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "vein",
+          "jewelry",
+          "sun",
+          "depth",
+          "contrast"
+        ],
+        "title": "QuizAnswers"
+      },
+      "QuizPick": {
+        "properties": {
+          "answers": {
+            "$ref": "#/components/schemas/QuizAnswers"
+          },
+          "season": {
+            "$ref": "#/components/schemas/Season"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answers",
+          "season"
+        ],
+        "title": "QuizPick"
+      },
+      "Saved": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "saved",
+            "title": "Status",
+            "default": "saved"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ProfileOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile"
+        ],
+        "title": "Saved"
+      },
+      "Season": {
+        "type": "string",
+        "enum": [
+          "light_spring",
+          "true_spring",
+          "bright_spring",
+          "light_summer",
+          "true_summer",
+          "soft_summer",
+          "soft_autumn",
+          "true_autumn",
+          "deep_autumn",
+          "deep_winter",
+          "true_winter",
+          "bright_winter"
+        ],
+        "title": "Season",
+        "description": "The 12 Seasons, identified by lowercase snake_case on both sides of the API."
+      },
+      "SeasonName": {
+        "properties": {
+          "season": {
+            "$ref": "#/components/schemas/Season"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "name_vi": {
+            "type": "string",
+            "title": "Name Vi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "season",
+          "name_en",
+          "name_vi"
+        ],
+        "title": "SeasonName"
+      },
+      "Sun": {
+        "type": "string",
+        "enum": [
+          "burns",
+          "burns_then_tans",
+          "tans"
+        ],
+        "title": "Sun"
+      },
+      "Swatch": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "hex": {
+            "type": "string",
+            "title": "Hex"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "hex"
+        ],
+        "title": "Swatch"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Vein": {
+        "type": "string",
+        "enum": [
+          "blue_purple",
+          "green",
+          "mixed"
+        ],
+        "title": "Vein"
       }
     }
   }
