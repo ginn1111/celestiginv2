@@ -8,7 +8,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from celestigin.db.models import SeasonProfile, SelfieConsent, User
+from celestigin.db.models import SeasonProfile, SelfieConsent, SuggestionHistory, User
 from celestigin.profile.axes import AxisPositions
 from celestigin.profile.season_table import Season
 
@@ -205,4 +205,18 @@ async def has_selfie_consent(db: AsyncSession, user_id: uuid.UUID) -> bool:
 async def agree_to_selfie(db: AsyncSession, user_id: uuid.UUID) -> None:
     """Record the one-time Selfie Check consent. Idempotent. Commits."""
     await db.execute(insert(SelfieConsent).values(user_id=user_id).on_conflict_do_nothing())
+    await db.commit()
+
+
+async def delete_all_user_data(db: AsyncSession, user_id: uuid.UUID) -> None:
+    """Erase every Season Profile, the Suggestion history and the selfie consent of one user, so
+    they look like a first-time visitor. The anonymous user and session rows stay: they hold no
+    personal data and the cookie keeps working. Commits.
+
+    History is append-only (a trigger rejects UPDATE), but DELETE is allowed, and one statement
+    removes a whole user's rows including self references."""
+    await _lock_user(db, user_id)
+    await db.execute(delete(SuggestionHistory).where(SuggestionHistory.user_id == user_id))
+    await db.execute(delete(SeasonProfile).where(SeasonProfile.user_id == user_id))
+    await db.execute(delete(SelfieConsent).where(SelfieConsent.user_id == user_id))
     await db.commit()

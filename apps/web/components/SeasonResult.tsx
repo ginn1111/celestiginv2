@@ -102,6 +102,7 @@ export function SeasonResult() {
         {t("result.shop")} ({t("result.shopSoon")})
       </button>
       <Link href="/quiz">{t("result.retake")}</Link>
+      <Link href="/settings">{t("settings.link")}</Link>
       <ProfileManager
         key={`${profile.id}:${profile.season}:${profile.nickname}`}
         active={profile}

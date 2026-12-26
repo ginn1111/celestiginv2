@@ -69,6 +69,49 @@
         }
       }
     },
+    "/api/me/data": {
+      "delete": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Delete My Data",
+        "description": "Delete all my data: every Season Profile, the Suggestion history and the selfie consent.",
+        "operationId": "delete_my_data_api_me_data_delete",
+        "parameters": [
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/profiles/active": {
       "get": {
         "tags": [
