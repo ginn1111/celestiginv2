@@ -7,6 +7,7 @@ import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { useLanguage, useT } from "@/lib/i18n/language";
 import { seasonName } from "@/lib/season-name";
+import { Breakdown } from "./Breakdown";
 
 type Profile = components["schemas"]["ProfileOut"];
 type Swatch = components["schemas"]["Swatch"];
@@ -57,9 +58,20 @@ export function SeasonResult() {
   if (failed) return <p role="alert">{t("common.error")}</p>;
   if (!profile) return <p>{t("common.loading")}</p>;
 
+  async function looksRight() {
+    const { data } = await api.POST("/api/profiles/active/looks-right");
+    if (!data) throw new Error("looks-right failed");
+    setProfile(data.profile);
+  }
+
   return (
     <article>
       <h1 data-testid="season-name">{seasonName(profile, language)}</h1>
+      <Breakdown
+        key={`${profile.id}-${profile.breakdown.looks_right}`}
+        breakdown={profile.breakdown}
+        onLooksRight={looksRight}
+      />
       <h2>{t("result.palette")}</h2>
       <Swatches colors={profile.palette} />
       <h2>{t("result.avoid")}</h2>

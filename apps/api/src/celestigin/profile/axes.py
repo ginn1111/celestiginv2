@@ -86,3 +86,13 @@ def suggest_season(axes: AxisPositions) -> SeasonSuggestion | NeedsSeasonChoice:
     if _distance(axes, _CENTROIDS[second]) - _distance(axes, _CENTROIDS[first]) < TIE_MARGIN:
         return NeedsSeasonChoice(candidates=(first, second), axes=axes)
     return SeasonSuggestion(season=first, axes=axes)
+
+
+def neighbor_across(axes: AxisPositions, axis: AxisName, season: Season) -> Season:
+    """The Season to try when ``axes`` sits near the cut-off on ``axis``: the nearest Season whose
+    centroid is on the other side of that axis's midline (0) from ``season``'s."""
+    side = getattr(_CENTROIDS[season], axis) >= 0
+    for candidate in rank_seasons(axes):
+        if (getattr(_CENTROIDS[candidate], axis) >= 0) != side:
+            return candidate
+    raise AssertionError("every axis has Seasons on both sides")  # pragma: no cover

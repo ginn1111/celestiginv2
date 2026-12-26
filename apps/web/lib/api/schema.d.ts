@@ -100,6 +100,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/profiles/active/looks-right": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Looks Right
+         * @description Record that the Active Profile's Suggestion looks right (once). Returns the profile.
+         */
+        post: operations["looks_right_api_profiles_active_looks_right_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -107,6 +127,18 @@ export interface components {
         /** ActiveProfile */
         ActiveProfile: {
             profile: components["schemas"]["ProfileOut"] | null;
+        };
+        /**
+         * AnswerEffect
+         * @description One answer that moved a slider, so the result page can list why.
+         */
+        AnswerEffect: {
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string;
+            /** Value */
+            value: number;
         };
         /**
          * AxisPositions
@@ -122,6 +154,23 @@ export interface components {
             value: number;
             /** Chroma */
             chroma: number;
+        };
+        /** Bilingual */
+        Bilingual: {
+            /** Vi */
+            vi: string;
+            /** En */
+            en: string;
+        };
+        /**
+         * Breakdown
+         * @description How the profile's Suggestion was reached; stored data only, so it never changes later.
+         */
+        Breakdown: {
+            /** Sliders */
+            sliders: components["schemas"]["SliderBreakdown"][];
+            /** Looks Right */
+            looks_right: boolean;
         };
         /**
          * Contrast
@@ -176,6 +225,14 @@ export interface components {
             candidates: components["schemas"]["SeasonName"][];
             axes: components["schemas"]["AxisPositions"];
         };
+        /** NeighborSeason */
+        NeighborSeason: {
+            season: components["schemas"]["Season"];
+            /** Name En */
+            name_en: string;
+            /** Name Vi */
+            name_vi: string;
+        };
         /** ProfileOut */
         ProfileOut: {
             /**
@@ -208,6 +265,7 @@ export interface components {
             palette: components["schemas"]["Swatch"][];
             /** Avoid */
             avoid: components["schemas"]["Swatch"][];
+            breakdown: components["schemas"]["Breakdown"];
         };
         /** QuizAnswers */
         QuizAnswers: {
@@ -245,6 +303,22 @@ export interface components {
             name_en: string;
             /** Name Vi */
             name_vi: string;
+        };
+        /** SliderBreakdown */
+        SliderBreakdown: {
+            /**
+             * Axis
+             * @enum {string}
+             */
+            axis: "undertone" | "value" | "chroma";
+            /** Position */
+            position: number;
+            reading: components["schemas"]["Bilingual"];
+            /** Close Call */
+            close_call: boolean;
+            neighbor: components["schemas"]["NeighborSeason"] | null;
+            /** Effects */
+            effects: components["schemas"]["AnswerEffect"][];
         };
         /**
          * Sun
@@ -416,6 +490,37 @@ export interface operations {
                 "application/json": components["schemas"]["QuizPick"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    looks_right_api_profiles_active_looks_right_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

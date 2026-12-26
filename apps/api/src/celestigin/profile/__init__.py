@@ -6,10 +6,18 @@ from celestigin.profile.axes import (
     AxisPositions,
     NeedsSeasonChoice,
     SeasonSuggestion,
+    neighbor_across,
     rank_seasons,
     suggest_season,
 )
+from celestigin.profile.breakdown import CLOSE_CALL, NeighborSeason, SliderBreakdown, build_sliders
 from celestigin.profile.effective import Profile, ProfileState, effective_profile
+from celestigin.profile.history import (
+    is_confirmed,
+    latest_suggestion_entry,
+    record_looks_right,
+    record_suggestion,
+)
 from celestigin.profile.quiz import (
     AnswerEffect,
     Contrast,
@@ -36,6 +44,7 @@ from celestigin.profile.season_table import (
 from celestigin.profile.store import activate_suggestion, get_active_profile
 
 __all__ = [
+    "CLOSE_CALL",
     "SEASON_TABLE",
     "TABLE_VERSION",
     "TIE_MARGIN",
@@ -48,6 +57,7 @@ __all__ = [
     "Depth",
     "Jewelry",
     "NeedsSeasonChoice",
+    "NeighborSeason",
     "PaletteColor",
     "Profile",
     "ProfileState",
@@ -56,14 +66,21 @@ __all__ = [
     "Season",
     "SeasonEntry",
     "SeasonSuggestion",
+    "SliderBreakdown",
     "SliderReadings",
     "Source",
     "Sun",
     "Vein",
     "activate_suggestion",
+    "build_sliders",
     "effective_profile",
     "get_active_profile",
+    "is_confirmed",
+    "latest_suggestion_entry",
+    "neighbor_across",
     "rank_seasons",
+    "record_looks_right",
+    "record_suggestion",
     "score_quiz",
     "season_entry",
     "suggest_season",
