@@ -11,12 +11,16 @@ from celestigin.db.models import SeasonProfile
 from celestigin.http.deps import CurrentUserId, DbSession
 from celestigin.profile import (
     AxisPositions,
+    ColorSample,
+    Feature,
+    GoldSilver,
     NeedsSeasonChoice,
     ProfileNotFoundError,
     ProfileState,
     QuizAnswers,
     Season,
     SeasonEntry,
+    Skipped,
     SliderBreakdown,
     activate_suggestion,
     build_sliders,
@@ -24,14 +28,18 @@ from celestigin.profile import (
     effective_profile,
     get_active_profile,
     is_confirmed,
+    latest_gold_silver,
     latest_suggestion_entry,
     list_profiles,
     override_season,
+    record_gold_silver,
     record_looks_right,
     record_suggestion,
     season_entry,
     set_nickname,
+    skipped_features,
     switch_profile,
+    usable_sample,
 )
 
 router = APIRouter(prefix="/api/profiles", tags=["profiles"])
@@ -48,12 +56,27 @@ class SeasonName(BaseModel):
     name_vi: str
 
 
+class SelfieExtras(BaseModel):
+    """What only a selfie Suggestion has: the Color Sample, what scoring left out of it, and the
+    user's gold-or-silver answer."""
+
+    # The Color Sample as sent, and the part of it that was scored (skin, plus the hair and eyes
+    # that were natural or that the user chose to include).
+    sample: ColorSample
+    used: ColorSample
+    skipped: list[Skipped]
+    # Features the user overruled a skip for ("It's natural, use it").
+    included: list[Feature]
+    gold_silver: GoldSilver | None
+
+
 class Breakdown(BaseModel):
     """How the profile's Suggestion was reached; stored data only, so it never changes later."""
 
     sliders: list[SliderBreakdown]
     # Whether the user pressed "Looks right" for this Suggestion.
     looks_right: bool
+    selfie: SelfieExtras | None
 
 
 class ProfileOut(BaseModel):
@@ -105,9 +128,22 @@ async def _profile_out(db: DbSession, row: SeasonProfile) -> ProfileOut:
     axes = AxisPositions(**row.axes)
     suggested = Season(row.suggested_season)
     confirmed = False
+    gold_silver: GoldSilver | None = None
     history = await latest_suggestion_entry(db, row.user_id, row.suggested_season)
     if history is not None:
         confirmed = await is_confirmed(db, history)
+        gold_silver = await latest_gold_silver(db, history)
+    selfie: SelfieExtras | None = None
+    if row.suggestion_input["kind"] == "selfie":
+        sample = ColorSample(**row.suggestion_input["sample"])
+        include = tuple(row.suggestion_input.get("include", ()))
+        selfie = SelfieExtras(
+            sample=sample,
+            used=usable_sample(sample, include),
+            skipped=skipped_features(sample, include),
+            included=list(include),
+            gold_silver=gold_silver,
+        )
     return ProfileOut(
         id=row.id,
         season=entry.season,
@@ -123,7 +159,9 @@ async def _profile_out(db: DbSession, row: SeasonProfile) -> ProfileOut:
         palette=[Swatch(name=c.name, hex=c.hex) for c in entry.palette],
         avoid=[Swatch(name=c.name, hex=c.hex) for c in entry.avoid],
         breakdown=Breakdown(
-            sliders=build_sliders(axes, suggested, row.suggestion_input), looks_right=confirmed
+            sliders=build_sliders(axes, suggested, row.suggestion_input, gold_silver),
+            looks_right=confirmed,
+            selfie=selfie,
         ),
     )
 
@@ -229,6 +267,26 @@ async def looks_right(user_id: CurrentUserId, db: DbSession) -> Saved:
     if entry is None:
         raise HTTPException(status_code=404, detail="no Suggestion to confirm")
     await record_looks_right(db, entry)
+    return Saved(profile=await _profile_out(db, row))
+
+
+class GoldSilverBody(BaseModel):
+    answer: GoldSilver
+
+
+@router.post("/active/gold-silver")
+async def gold_silver(body: GoldSilverBody, user_id: CurrentUserId, db: DbSession) -> Saved:
+    """Record which of gold or silver looks clearer against the user's skin swatch. Only for a
+    selfie Suggestion. It never changes the Season; a disagreeing answer adds a close-call line."""
+    row = await get_active_profile(db, user_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active profile")
+    if row.suggestion_input["kind"] != "selfie":
+        raise HTTPException(status_code=409, detail="the Suggestion did not come from a selfie")
+    entry = await latest_suggestion_entry(db, user_id, row.suggested_season)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="no Suggestion to answer")
+    await record_gold_silver(db, entry, body.answer)
     return Saved(profile=await _profile_out(db, row))
 
 

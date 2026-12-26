@@ -77,6 +77,8 @@ if __name__ == "__main__":
     tint(good, (0.28, 0.28, 0.28)).save(OUT / "face-dark.png")
     tint(good, (1.0, 0.82, 0.5)).save(OUT / "face-cast.png")
     face(skin, hair, iris, smooth=True).save(OUT / "face-filtered.png")
+    # Dyed hair: a vivid purple the API treats as unnatural, so the Breakdown says it skipped it.
+    face(skin, (150, 40, 170), iris, seed=4).save(OUT / "face-dyed-hair.png")
     face(skin, hair, iris, bg=(120, 150, 120), seed=2)  # not saved; kept for tuning
     Image.new("RGB", (W, H), (205, 210, 215)).save(OUT / "no-face.png")
     two = Image.new("RGB", (W * 2, H))

@@ -159,6 +159,31 @@ export function checkPhoto(p: Pixels, faces: Face[]): Rejection | null {
   return null;
 }
 
+/** Where each sampled color was taken, as shares of the photo, for the three dots. */
+export function sampleDots(
+  p: Pixels,
+  face: Face,
+  sample: ColorSample,
+): { feature: "skin" | "hair" | "eyes"; x: number; y: number }[] {
+  const cheek = cheekPatches(face)[0];
+  const dots: { feature: "skin" | "hair" | "eyes"; x: number; y: number }[] = [
+    { feature: "skin", x: cheek.cx / p.width, y: cheek.cy / p.height },
+  ];
+  if (sample.hair)
+    dots.push({
+      feature: "hair",
+      x: (face.rightEye.x + face.leftEye.x) / 2 / p.width,
+      y: (face.box.y - 0.06 * face.box.height) / p.height,
+    });
+  if (sample.eyes)
+    dots.push({
+      feature: "eyes",
+      x: face.rightEye.x / p.width,
+      y: face.rightEye.y / p.height,
+    });
+  return dots;
+}
+
 /** Skin from the cheeks, eyes from the iris, hair from above the forehead when it is there. */
 export function takeColorSample(p: Pixels, face: Face): ColorSample {
   const skin = medianColor(cheekPixels(p, face));

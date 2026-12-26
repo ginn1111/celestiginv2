@@ -34,6 +34,7 @@ Read this before writing code on any side. Where tooling enforces a rule (ruff, 
 - Load models only through `init_chat_model` with ids from env (`CELES_MODEL`, `ENRICH_MODEL`), never in code. Ruff bans provider SDKs and `langchain_experimental` / `langchain_community`.
 - **Agent rules live in code**: budget caps, the avoid-color filter, pins and user exclusions run in the `enforce` node after the LLM returns. Never rely on the prompt for them.
 - No LLM in the profile path: the season comes from deterministic Quiz or Color Sample scoring, or the user's pick. Selfies are analyzed on the phone (ADR 0001); the API never receives a photo, only a Color Sample, and refuses one until the user has consented.
+- The API decides which hair and eye colors look unnatural (`profile/natural.py`) and leaves them out of scoring; the browser always sends the raw sample, plus `include` for what the user says is natural. The selfie photo with its dots lives in browser memory only (`lib/selfie/capture.ts`) and is dropped on reload.
 
 ## Testing
 

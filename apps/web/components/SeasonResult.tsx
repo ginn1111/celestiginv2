@@ -7,8 +7,10 @@ import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { useLanguage, useT } from "@/lib/i18n/language";
 import { seasonName } from "@/lib/season-name";
+import { clearCapture, peekCapture } from "@/lib/selfie/capture";
 import { Breakdown } from "./Breakdown";
 import { ProfileManager } from "./ProfileManager";
+import { SelfieExtras } from "./SelfieExtras";
 
 type Profile = components["schemas"]["ProfileOut"];
 type Swatch = components["schemas"]["Swatch"];
@@ -38,6 +40,10 @@ export function SeasonResult() {
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [failed, setFailed] = useState(false);
+  // The selfie photo lives in memory only, and only while this page is shown.
+  const [capture] = useState(peekCapture);
+
+  useEffect(() => clearCapture, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,6 +84,15 @@ export function SeasonResult() {
         key={`${profile.id}-${profile.breakdown.looks_right}`}
         breakdown={profile.breakdown}
         onLooksRight={looksRight}
+        extras={
+          profile.breakdown.selfie && (
+            <SelfieExtras
+              selfie={profile.breakdown.selfie}
+              capture={capture}
+              onProfile={setProfile}
+            />
+          )
+        }
       />
       <h2>{t("result.palette")}</h2>
       <Swatches colors={profile.palette} />

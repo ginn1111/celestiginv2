@@ -140,6 +140,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/profiles/active/gold-silver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Gold Silver
+         * @description Record which of gold or silver looks clearer against the user's skin swatch. Only for a
+         *     selfie Suggestion. It never changes the Season; a disagreeing answer adds a close-call line.
+         */
+        post: operations["gold_silver_api_profiles_active_gold_silver_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/profiles": {
         parameters: {
             query?: never;
@@ -258,7 +279,8 @@ export interface paths {
         /**
          * Submit Color Sample
          * @description Score a Color Sample. One clear Season is saved at once and becomes the Active Profile;
-         *     two within the tie margin are returned unsaved. 403 until the user has consented.
+         *     two within the tie margin are returned unsaved. Unnatural hair or eyes are left out of the
+         *     score (see `include`). 403 until the user has consented.
          */
         post: operations["submit_color_sample_api_profiles_selfie_post"];
         delete?: never;
@@ -339,6 +361,7 @@ export interface components {
             sliders: components["schemas"]["SliderBreakdown"][];
             /** Looks Right */
             looks_right: boolean;
+            selfie: components["schemas"]["SelfieExtras"] | null;
         };
         /**
          * ColorSample
@@ -366,6 +389,14 @@ export interface components {
          * @enum {string}
          */
         Depth: "light" | "medium" | "dark";
+        /** GoldSilverBody */
+        GoldSilverBody: {
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "gold" | "silver";
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -517,10 +548,57 @@ export interface components {
             /** Name Vi */
             name_vi: string;
         };
+        /**
+         * SelfieExtras
+         * @description What only a selfie Suggestion has: the Color Sample, what scoring left out of it, and the
+         *     user's gold-or-silver answer.
+         */
+        SelfieExtras: {
+            sample: components["schemas"]["ColorSample"];
+            used: components["schemas"]["ColorSample"];
+            /** Skipped */
+            skipped: components["schemas"]["Skipped"][];
+            /** Included */
+            included: ("hair" | "eyes")[];
+            /** Gold Silver */
+            gold_silver: ("gold" | "silver") | null;
+        };
         /** SelfiePick */
         SelfiePick: {
             sample: components["schemas"]["ColorSample"];
             season: components["schemas"]["Season"];
+            /**
+             * Include
+             * @default []
+             */
+            include: ("hair" | "eyes")[];
+        };
+        /**
+         * SelfieSample
+         * @description A Color Sample, plus the hair or eyes the user says are natural although they look dyed.
+         */
+        SelfieSample: {
+            skin: components["schemas"]["Rgb"];
+            hair?: components["schemas"]["Rgb"] | null;
+            eyes?: components["schemas"]["Rgb"] | null;
+            /**
+             * Include
+             * @default []
+             */
+            include: ("hair" | "eyes")[];
+        };
+        /** Skipped */
+        Skipped: {
+            /**
+             * Feature
+             * @enum {string}
+             */
+            feature: "hair" | "eyes";
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "missing" | "vivid" | "outside_natural";
         };
         /** SliderBreakdown */
         SliderBreakdown: {
@@ -789,6 +867,41 @@ export interface operations {
             };
         };
     };
+    gold_silver_api_profiles_active_gold_silver_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoldSilverBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     profiles_api_profiles_get: {
         parameters: {
             query?: never;
@@ -1033,7 +1146,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ColorSample"];
+                "application/json": components["schemas"]["SelfieSample"];
             };
         };
         responses: {
