@@ -36,7 +36,7 @@ Read this before writing code on any side. Where tooling enforces a rule (ruff, 
 
 ## Testing
 
-pytest runs with `--disable-socket`: no test reaches an LLM, AccessTrade or oEmbed. A test that needs Postgres opts in with `@pytest.mark.allow_hosts`.
+pytest runs with `--disable-socket`: no test reaches an LLM, AccessTrade or oEmbed. A test that needs Postgres opts in with `@pytest.mark.allow_hosts` and uses the fixtures in `tests/conftest.py` (`database_url`, `db_conn`, `api_client`).
 
 Required cases:
 
