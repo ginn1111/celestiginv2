@@ -21,10 +21,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["me_api_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profiles/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Active Profile
+         * @description The user's Active Profile, or `profile: null` when they have none (show the start screen).
+         */
+        get: operations["active_profile_api_profiles_active_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profiles/quiz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Quiz
+         * @description Score the Quiz. One clear Season is saved at once and becomes the Active Profile; two
+         *     within the tie margin are returned unsaved.
+         */
+        post: operations["submit_quiz_api_profiles_quiz_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profiles/quiz/pick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pick Quiz Candidate
+         * @description Save one of the two tied Seasons. The answers are scored again, so only a candidate of
+         *     that Suggestion (or its single clear Season) is accepted.
+         */
+        post: operations["pick_quiz_candidate_api_profiles_quiz_pick_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ActiveProfile */
+        ActiveProfile: {
+            profile: components["schemas"]["ProfileOut"] | null;
+        };
+        /**
+         * AxisPositions
+         * @description Where a person sits on each axis, -1..1.
+         *
+         *     ``-1`` is the left end of the slider (cool, light, soft) and ``1`` the right end (warm, deep,
+         *     bright), matching ``SliderReadings`` in the Season table.
+         */
+        AxisPositions: {
+            /** Undertone */
+            undertone: number;
+            /** Value */
+            value: number;
+            /** Chroma */
+            chroma: number;
+        };
+        /**
+         * Contrast
+         * @description How strongly the hair and eyes stand out against the skin.
+         * @enum {string}
+         */
+        Contrast: "low" | "medium" | "high";
+        /**
+         * Depth
+         * @description How light or dark the hair and eyes are.
+         * @enum {string}
+         */
+        Depth: "light" | "medium" | "dark";
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /** Health */
         Health: {
             /**
@@ -33,6 +148,134 @@ export interface components {
              */
             status: "ok";
         };
+        /**
+         * Jewelry
+         * @enum {string}
+         */
+        Jewelry: "silver" | "gold" | "both";
+        /** Me */
+        Me: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
+         * NeedsChoice
+         * @description Two Seasons are too close to call. Nothing is saved; send `QuizPick` to choose.
+         */
+        NeedsChoice: {
+            /**
+             * Status
+             * @default needs_choice
+             * @constant
+             */
+            status: "needs_choice";
+            /** Candidates */
+            candidates: components["schemas"]["SeasonName"][];
+            axes: components["schemas"]["AxisPositions"];
+        };
+        /** ProfileOut */
+        ProfileOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            season: components["schemas"]["Season"];
+            /** Name En */
+            name_en: string;
+            /** Name Vi */
+            name_vi: string;
+            /**
+             * Found By
+             * @enum {string}
+             */
+            found_by: "quiz" | "selfie" | "override";
+            suggested_season: components["schemas"]["Season"];
+            /** Nickname */
+            nickname: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Last Used At
+             * Format: date-time
+             */
+            last_used_at: string;
+            axes: components["schemas"]["AxisPositions"];
+            /** Palette */
+            palette: components["schemas"]["Swatch"][];
+            /** Avoid */
+            avoid: components["schemas"]["Swatch"][];
+        };
+        /** QuizAnswers */
+        QuizAnswers: {
+            vein: components["schemas"]["Vein"];
+            jewelry: components["schemas"]["Jewelry"];
+            sun: components["schemas"]["Sun"];
+            depth: components["schemas"]["Depth"];
+            contrast: components["schemas"]["Contrast"];
+        };
+        /** QuizPick */
+        QuizPick: {
+            answers: components["schemas"]["QuizAnswers"];
+            season: components["schemas"]["Season"];
+        };
+        /** Saved */
+        Saved: {
+            /**
+             * Status
+             * @default saved
+             * @constant
+             */
+            status: "saved";
+            profile: components["schemas"]["ProfileOut"];
+        };
+        /**
+         * Season
+         * @description The 12 Seasons, identified by lowercase snake_case on both sides of the API.
+         * @enum {string}
+         */
+        Season: "light_spring" | "true_spring" | "bright_spring" | "light_summer" | "true_summer" | "soft_summer" | "soft_autumn" | "true_autumn" | "deep_autumn" | "deep_winter" | "true_winter" | "bright_winter";
+        /** SeasonName */
+        SeasonName: {
+            season: components["schemas"]["Season"];
+            /** Name En */
+            name_en: string;
+            /** Name Vi */
+            name_vi: string;
+        };
+        /**
+         * Sun
+         * @enum {string}
+         */
+        Sun: "burns" | "burns_then_tans" | "tans";
+        /** Swatch */
+        Swatch: {
+            /** Name */
+            name: string;
+            /** Hex */
+            hex: string;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
+        /**
+         * Vein
+         * @enum {string}
+         */
+        Vein: "blue_purple" | "green" | "mixed";
     };
     responses: never;
     parameters: never;
@@ -58,6 +301,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    me_api_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    active_profile_api_profiles_active_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveProfile"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_quiz_api_profiles_quiz_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizAnswers"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"] | components["schemas"]["NeedsChoice"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pick_quiz_candidate_api_profiles_quiz_pick_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizPick"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

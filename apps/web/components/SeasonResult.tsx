@@ -1,0 +1,73 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api/client";
+import type { components } from "@/lib/api/schema";
+import { useLanguage, useT } from "@/lib/i18n/language";
+import { seasonName } from "@/lib/season-name";
+
+type Profile = components["schemas"]["ProfileOut"];
+type Swatch = components["schemas"]["Swatch"];
+
+function Swatches({ colors }: { colors: Swatch[] }) {
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {colors.map((c) => (
+        <li key={c.hex}>
+          <span
+            role="img"
+            aria-label={c.name}
+            title={`${c.name} ${c.hex}`}
+            className="block h-10 w-10 rounded-full border"
+            style={{ backgroundColor: c.hex }}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// The result page: the Active Profile's Season, Palette and Avoid List.
+export function SeasonResult() {
+  const t = useT();
+  const language = useLanguage();
+  const router = useRouter();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .GET("/api/profiles/active")
+      .then(({ data }) => {
+        if (cancelled) return;
+        if (data?.profile) setProfile(data.profile);
+        else router.replace("/");
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  if (failed) return <p role="alert">{t("common.error")}</p>;
+  if (!profile) return <p>{t("common.loading")}</p>;
+
+  return (
+    <article>
+      <h1 data-testid="season-name">{seasonName(profile, language)}</h1>
+      <h2>{t("result.palette")}</h2>
+      <Swatches colors={profile.palette} />
+      <h2>{t("result.avoid")}</h2>
+      <Swatches colors={profile.avoid} />
+      <button type="button" disabled>
+        {t("result.shop")} ({t("result.shopSoon")})
+      </button>
+      <Link href="/quiz">{t("result.retake")}</Link>
+    </article>
+  );
+}
