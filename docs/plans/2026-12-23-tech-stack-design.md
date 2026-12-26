@@ -1,7 +1,7 @@
 # Tech Stack Design
 
 Date: 2026-12-23
-Status: validated in brainstorming; supersedes the stack defaults first drafted in `AGENTS.md`.
+Status: validated in brainstorming; supersedes the stack defaults first drafted in `AGENTS.md`. Venus sign and astronomy decisions superseded by `2026-12-27-personal-color-design.md`.
 
 ## Scope
 
@@ -15,12 +15,12 @@ This document fixes the stack, the deployment shape, and the module map. Data fl
 | Backend | Python FastAPI; the only backend. | It sits next to the agent, so post-LLM rules live in one process. |
 | Agent | LangGraph (Python), models via `init_chat_model`. | Graph state, checkpointing, a mandatory enforce node. |
 | LLM | One provider in two roles: `CELES_MODEL` (agent) and `ENRICH_MODEL` (vision tagging). Model ids come from env. | One key and one bill. LLM cost is not a design constraint. |
-| Users | Anonymous only: FastAPI sets a session cookie on the first visit. Data keys on `user_id`, so accounts can come later. | No signup wall before the Venus reveal. |
+| Users | Anonymous only: FastAPI sets a session cookie on the first visit. Data keys on `user_id`, so accounts can come later. | No signup wall before the season reveal. |
 | Product data | TikTok Shop through AccessTrade Vietnam (`/v1/tiktokshop_product_feeds`, `/v2/tiktokshop_product_feeds/create_link`). Prices in VND. | One static token, works for web publishers, strong fashion supply. |
 | Review videos | Curated TikTok URLs per product (`product_videos`), rendered through TikTok oEmbed. `source` allows `stylist` later. | Fits the official API; no scraping. |
 | Database | Postgres everywhere. SQLAlchemy 2 + Alembic. `langgraph-checkpoint-postgres`. `pgvector` held in reserve. | Concurrent writers; same engine in dev and prod. |
 | Jobs | Procrastinate (queue backed by Postgres). | Retries and periodic tasks without Redis. |
-| Astronomy | `astronomy-engine` (Python package). Input: date, optional time, IANA timezone. No geocoding. | Venus sign is geocentric; place matters only through the UTC offset. |
+| Personal color | 12-season quiz scored on the backend (undertone, value, chroma); manual pick as override. Colors compared with CIEDE2000 via a maintained color library. No photo analysis (superseded: selfie analyzed on the device, see `docs/adr/0001-selfie-analyzed-on-device.md`). | Private, deterministic, no LLM in the profile path. |
 | Repo | Monorepo: `apps/web` (pnpm), `apps/api` (uv). | One PR can change contract and client together. |
 | Contracts | FastAPI OpenAPI → `openapi-typescript` + `openapi-fetch` in `apps/web/lib/api/`. | Pydantic is the single source of types. |
 | Tooling | Python: uv, ruff, pyright, pytest. Web: pnpm, eslint, tsc, Playwright. | |
@@ -54,10 +54,10 @@ These facts come from search summaries; the docs themselves could not be fetched
 
 | Module | Interface | Hides |
 |---|---|---|
-| `profile` | `effective_profile(state) -> Profile \| NeedsCuspChoice` | Ephemeris, local→UTC via tzdata, uncertainty window (±12 h without birth time), cusp detection, override precedence, style table merge |
-| `constraints` | `enforce(candidates, constraints) -> Enforced(kept, dropped[reason])` | Money math, exact-limit checks, mixed-currency rejection, total/per-item/per-store caps, pins, exclusions, sign filter |
+| `profile` | `effective_profile(state) -> Profile \| NeedsSeasonChoice` | Quiz scoring, tie detection between the top two seasons, override precedence, palette and style table merge |
+| `constraints` | `enforce(candidates, constraints) -> Enforced(kept, dropped[reason])` | Money math, exact-limit checks, mixed-currency rejection, total/per-item/per-store caps, pins, exclusions, avoid-color filter |
 | `catalog` | `search(query, profile, constraints)`, `get(id)` | SQL, tag and palette scoring, price pre-filter, inventory |
-| `sync` | `sync_catalog(network, db, limits) -> SyncReport`, `enrich(product_id, model)` | Paging, normalisation, dedupe, shop allowlist, upsert, stale marking, vision tagging |
+| `sync` | `sync_catalog(network, db, limits) -> SyncReport`, `enrich(product_id, model)` | Paging, normalisation, dedupe, shop allowlist, upsert, stale marking, vision tagging (tags and dominant colors) |
 | `affiliate` | port `AffiliateNetwork{iter_feed, create_link}`, `resolve_link(product_id)` | AccessTrade auth, paging and schema; lazy link creation and cache; `sub_1..4` tracking |
 | `celes` | `stream_turn(session, message, deps) -> AsyncIterator[CelesEvent]` | LangGraph graph, prompt, tools, checkpointing. `enforce` is a graph node every outfit passes through, not an optional tool. |
 | `stylists`, `videos`, `sessions` | Small modules backed by Postgres | `videos` holds the oEmbed fetch and cache |

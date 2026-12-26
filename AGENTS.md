@@ -7,10 +7,10 @@
 
 ## Project Overview
 
-Celestigin is a web app for finding outfit ideas, looking them up and organizing them by the user's **Venus sign** (the zodiac sign Venus was in at birth). The first market is Vietnam, so prices are in VND.
+Celestigin is a web app for finding outfit ideas, looking them up and organizing them by the user's **personal color season**: one of 12 seasons (e.g. Soft Autumn), found from a selfie analyzed on the phone (only a few sampled colors reach the API) or from a short quiz, both scored on undertone, value and chroma. The first market is Vietnam, so prices are in VND. See `docs/plans/2026-12-27-personal-color-design.md`, `docs/superpowers/specs/2026-12-27-season-from-selfie-design.md`, `docs/adr/` and the domain terms in `GLOSSARY.md`.
 
-- **Celes** is the in-app AI agent. It asks for the user's shopping budget (total and per item, per store), finds outfits and products that fit it, and recommends **stylists** whose style matches the user's Venus sign.
-- **The user can change everything.** They can override their Venus sign, budget, palette, stores and stylist. They can pin or exclude items and re-run a recommendation. Recommendations are suggestions and never replace what the user chose.
+- **Celes** is the in-app AI agent. It asks for the user's shopping budget (total and per item, per store), finds outfits and products that fit it and the user's season palette, and recommends **stylists** who dress the user's season.
+- **The user can change everything.** They can override their season, budget, palette, stores and stylist. They can pin or exclude items and re-run a recommendation. Recommendations are suggestions and never replace what the user chose.
 - **Users are anonymous** for now. FastAPI issues a session cookie on the first visit, and all data keys on `user_id` so accounts can be added later.
 
 ## Development Commands
@@ -72,7 +72,7 @@ Secrets go in `.env` files that git ignores: `DATABASE_URL`, `CELES_MODEL`, `ENR
 
 - Python ≥ 3.12 with **uv**. Node ≥ 20 LTS with **pnpm**. Do not commit other lockfiles.
 - The Workers free plan allows 10 ms CPU per request, so keep SSR thin and prerender static pages.
-- Use `astronomy-engine` for planetary positions. Do not hand-roll ephemeris math or hardcode Venus ingress tables.
+- Season palettes live in one data table in code. Compare colors with CIEDE2000 in CIELAB through a maintained color library (e.g. `coloraide`). Do not compare raw RGB hex or hand-roll ΔE math.
 
 ## Done Gate
 
