@@ -36,6 +36,12 @@ class Rgb(BaseModel):
     g: int = Field(ge=0, le=255)
     b: int = Field(ge=0, le=255)
 
+    def lch(self) -> tuple[float, float, float]:
+        """CIELCh lightness, chroma and hue (degrees)."""
+        lch = Color("srgb", [self.r / 255, self.g / 255, self.b / 255]).convert("lch")
+        lightness, chroma, hue = lch.coords(nans=False)
+        return lightness, chroma, hue
+
 
 class ColorSample(BaseModel):
     """What leaves the phone: skin, and hair and eyes when the face finder found them."""
@@ -47,12 +53,6 @@ class ColorSample(BaseModel):
     eyes: Rgb | None = None
 
 
-def _lch(color: Rgb) -> tuple[float, float, float]:
-    lch = Color("srgb", [color.r / 255, color.g / 255, color.b / 255]).convert("lch")
-    lightness, chroma, hue = lch.coords(nans=False)
-    return lightness, chroma, hue
-
-
 def _clamp(x: float) -> float:
     return max(-1.0, min(1.0, x))
 
@@ -60,7 +60,7 @@ def _clamp(x: float) -> float:
 def score_color_sample(sample: ColorSample) -> AxisPositions:
     """Deterministic: the same Color Sample always gives the same positions."""
     features = {"skin": sample.skin, "hair": sample.hair, "eyes": sample.eyes}
-    present = {name: _lch(color) for name, color in features.items() if color is not None}
+    present = {name: color.lch() for name, color in features.items() if color is not None}
     total = sum(_WEIGHTS[name] for name in present)
     lightness = sum(_WEIGHTS[n] * lch[0] for n, lch in present.items()) / total
     chroma = sum(_WEIGHTS[n] * lch[1] for n, lch in present.items()) / total

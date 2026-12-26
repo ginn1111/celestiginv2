@@ -101,6 +101,7 @@ export function SeasonResult() {
       <button type="button" disabled>
         {t("result.shop")} ({t("result.shopSoon")})
       </button>
+      <Link href="/selfie">{t("result.retakeSelfie")}</Link>
       <Link href="/quiz">{t("result.retake")}</Link>
       <Link href="/settings">{t("settings.link")}</Link>
       <ProfileManager

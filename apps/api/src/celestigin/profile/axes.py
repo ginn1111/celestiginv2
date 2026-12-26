@@ -37,18 +37,18 @@ class AxisPositions(BaseModel):
 # Winter cool; inside a family the Season is named for its strongest trait (light, deep, soft,
 # bright) or "true" when none stands out.
 _CENTROIDS: dict[Season, AxisPositions] = {
-    Season.LIGHT_SPRING: AxisPositions(undertone=0.6, value=-0.9, chroma=0.2),
-    Season.TRUE_SPRING: AxisPositions(undertone=0.8, value=-0.3, chroma=0.1),
-    Season.BRIGHT_SPRING: AxisPositions(undertone=0.5, value=-0.2, chroma=1.0),
-    Season.LIGHT_SUMMER: AxisPositions(undertone=-0.5, value=-0.9, chroma=-0.2),
-    Season.TRUE_SUMMER: AxisPositions(undertone=-0.8, value=-0.3, chroma=-0.1),
-    Season.SOFT_SUMMER: AxisPositions(undertone=-0.5, value=0.1, chroma=-1.0),
-    Season.SOFT_AUTUMN: AxisPositions(undertone=0.5, value=0.1, chroma=-1.0),
-    Season.TRUE_AUTUMN: AxisPositions(undertone=0.8, value=0.3, chroma=-0.1),
-    Season.DEEP_AUTUMN: AxisPositions(undertone=0.6, value=0.9, chroma=0.0),
-    Season.DEEP_WINTER: AxisPositions(undertone=-0.6, value=0.9, chroma=0.2),
-    Season.TRUE_WINTER: AxisPositions(undertone=-0.8, value=0.3, chroma=0.1),
-    Season.BRIGHT_WINTER: AxisPositions(undertone=-0.5, value=0.1, chroma=1.0),
+    Season.LIGHT_SPRING: AxisPositions(undertone=0.60, value=-0.90, chroma=0.20),
+    Season.TRUE_SPRING: AxisPositions(undertone=0.80, value=-0.42, chroma=0.10),
+    Season.BRIGHT_SPRING: AxisPositions(undertone=0.50, value=-0.47, chroma=1.00),
+    Season.LIGHT_SUMMER: AxisPositions(undertone=-0.71, value=-0.93, chroma=-0.51),
+    Season.TRUE_SUMMER: AxisPositions(undertone=-0.79, value=-0.29, chroma=-0.10),
+    Season.SOFT_SUMMER: AxisPositions(undertone=-0.50, value=0.10, chroma=-1.00),
+    Season.SOFT_AUTUMN: AxisPositions(undertone=0.61, value=0.06, chroma=-1.00),
+    Season.TRUE_AUTUMN: AxisPositions(undertone=0.79, value=0.14, chroma=-0.10),
+    Season.DEEP_AUTUMN: AxisPositions(undertone=0.84, value=0.88, chroma=0.01),
+    Season.DEEP_WINTER: AxisPositions(undertone=-0.60, value=0.90, chroma=0.28),
+    Season.TRUE_WINTER: AxisPositions(undertone=-0.80, value=0.43, chroma=0.10),
+    Season.BRIGHT_WINTER: AxisPositions(undertone=-0.50, value=0.04, chroma=1.00),
 }
 
 

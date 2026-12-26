@@ -708,6 +708,28 @@
         }
       }
     },
+    "/api/seasons": {
+      "get": {
+        "tags": [
+          "seasons"
+        ],
+        "summary": "Seasons",
+        "description": "Every Season with its English and Vietnamese name, in Season table order.",
+        "operationId": "seasons_api_seasons_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/profiles/selfie/consent": {
       "get": {
         "tags": [
@@ -1222,7 +1244,7 @@
           "axes"
         ],
         "title": "NeedsChoice",
-        "description": "Two Seasons are too close to call. Nothing is saved; send `QuizPick` to choose."
+        "description": "Two Seasons are too close to call. Nothing is saved; send the input again with a\n`season` (the quiz or selfie `pick` route) to choose."
       },
       "NeighborSeason": {
         "properties": {
@@ -1499,6 +1521,22 @@
         "title": "Season",
         "description": "The 12 Seasons, identified by lowercase snake_case on both sides of the API."
       },
+      "SeasonList": {
+        "properties": {
+          "seasons": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonName"
+            },
+            "type": "array",
+            "title": "Seasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seasons"
+        ],
+        "title": "SeasonList"
+      },
       "SeasonName": {
         "properties": {
           "season": {
@@ -1579,9 +1617,6 @@
           "sample": {
             "$ref": "#/components/schemas/ColorSample"
           },
-          "season": {
-            "$ref": "#/components/schemas/Season"
-          },
           "include": {
             "items": {
               "type": "string",
@@ -1593,6 +1628,9 @@
             "type": "array",
             "title": "Include",
             "default": []
+          },
+          "season": {
+            "$ref": "#/components/schemas/Season"
           }
         },
         "additionalProperties": false,

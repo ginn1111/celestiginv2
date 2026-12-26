@@ -8,8 +8,14 @@ Events:
   two Seasons were too close and ``candidates`` holds both.
 - ``pick``: the candidate the user chose from a two-Season choice (part of the Suggestion, not an
   Override); ``season`` is the pick, ``candidates`` the pair.
+- ``override``: the user changed a profile's Season; ``season`` is the Season kept and ``payload``
+  has the Season it was before (``from``).
 - ``looks_right``: the user confirmed; ``ref_id`` is the entry confirmed.
 - ``gold_silver_answer``: the user's answer to the gold-or-silver check (#15); ``payload`` holds it.
+
+``profile_id`` ties a ``suggestion``, ``pick`` or ``override`` entry to the Season Profile it
+produced or changed. It has no foreign key: history outlives a deleted profile. A profile's own
+Suggestion is its newest ``suggestion``/``pick`` entry.
 
 ``source`` is ``quiz`` or ``selfie``; ``suggestion_input`` is ``{"kind": "quiz", "answers": ...}``
 or ``{"kind": "selfie", "sample": ...}``, the same shape as on the profile.
@@ -38,11 +44,13 @@ async def record_suggestion(
     axes: AxisPositions,
     season: Season | None = None,
     candidates: tuple[Season, Season] | None = None,
+    profile_id: uuid.UUID | None = None,
 ) -> SuggestionHistory:
     """Append a ``suggestion`` or ``pick`` entry. Flushes, does not commit: the caller commits it
     together with the profile change."""
     entry = SuggestionHistory(
         user_id=user_id,
+        profile_id=profile_id,
         event=event,
         source=source,
         suggestion_input=suggestion_input,
@@ -55,16 +63,31 @@ async def record_suggestion(
     return entry
 
 
+async def record_override(
+    db: AsyncSession, user_id: uuid.UUID, profile_id: uuid.UUID, *, was: Season, kept: Season
+) -> None:
+    """Append an ``override`` entry for the Season the user kept. Flushes, does not commit."""
+    db.add(
+        SuggestionHistory(
+            user_id=user_id,
+            profile_id=profile_id,
+            event="override",
+            season=kept.value,
+            payload={"from": was.value},
+        )
+    )
+    await db.flush()
+
+
 async def latest_suggestion_entry(
-    db: AsyncSession, user_id: uuid.UUID, season: str
+    db: AsyncSession, profile_id: uuid.UUID
 ) -> SuggestionHistory | None:
-    """The newest ``suggestion``/``pick`` entry that kept ``season``."""
+    """The profile's own Suggestion: its newest ``suggestion``/``pick`` entry."""
     result = await db.execute(
         select(SuggestionHistory)
         .where(
-            SuggestionHistory.user_id == user_id,
+            SuggestionHistory.profile_id == profile_id,
             SuggestionHistory.event.in_(("suggestion", "pick")),
-            SuggestionHistory.season == season,
         )
         .order_by(SuggestionHistory.seq.desc())
         .limit(1)

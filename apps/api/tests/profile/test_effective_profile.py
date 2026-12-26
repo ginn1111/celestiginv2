@@ -1,12 +1,22 @@
+import itertools
+
 import pytest
 
 from celestigin.profile import (
     TIE_MARGIN,
+    ColorSample,
+    Contrast,
+    Depth,
+    Jewelry,
     NeedsSeasonChoice,
     Profile,
     ProfileState,
     QuizAnswers,
+    Rgb,
     Season,
+    SelfieInput,
+    Sun,
+    Vein,
     effective_profile,
     score_quiz,
 )
@@ -36,13 +46,13 @@ PINNED: dict[Season, tuple[str, str, str, str, str]] = {
 
 # Answer sets whose top two Seasons are within the tie margin.
 TIES: dict[tuple[str, str, str, str, str], tuple[Season, Season]] = {
-    ("blue_purple", "silver", "burns", "light", "high"): (
+    ("blue_purple", "gold", "tans", "medium", "high"): (
         Season.BRIGHT_WINTER,
-        Season.LIGHT_SUMMER,
+        Season.BRIGHT_SPRING,
     ),
-    ("mixed", "both", "burns_then_tans", "medium", "medium"): (
-        Season.TRUE_SPRING,
-        Season.TRUE_SUMMER,
+    ("blue_purple", "gold", "burns_then_tans", "light", "low"): (
+        Season.LIGHT_SUMMER,
+        Season.SOFT_SUMMER,
     ),
 }
 
@@ -107,3 +117,40 @@ def test_effects_list_the_answers_that_moved_each_axis() -> None:
 
 def test_tie_margin_is_a_distance_gap_not_a_score_gap() -> None:
     assert 0 < TIE_MARGIN < 0.5
+
+
+def test_the_quiz_is_tuned_so_ties_are_rare_and_every_season_gets_a_share() -> None:
+    # All 243 answer sets: at most 10% are a tie, and no Season is starved of clear results.
+    clear = dict.fromkeys(Season, 0)
+    ties = 0
+    for combo in itertools.product(*(list(e) for e in (Vein, Jewelry, Sun, Depth, Contrast))):
+        answers = _answers(*(member.value for member in combo))
+        result = effective_profile(ProfileState(quiz_answers=answers))
+        if isinstance(result, NeedsSeasonChoice):
+            ties += 1
+        else:
+            clear[result.season] += 1
+
+    assert ties <= 24
+    assert min(clear.values()) >= 8
+
+
+def test_a_color_sample_goes_through_the_same_tie_detection_and_pick_precedence() -> None:
+    from tests.profile.test_color_sample import TIE_SAMPLE, TIE_SEASONS
+
+    skin, hair, eyes = (Rgb(**dict(zip("rgb", c, strict=True))) for c in TIE_SAMPLE)
+    selfie = SelfieInput(sample=ColorSample(skin=skin, hair=hair, eyes=eyes))
+
+    tie = effective_profile(ProfileState(selfie=selfie))
+    picked = effective_profile(ProfileState(selfie=selfie, picked_season=TIE_SEASONS[1]))
+
+    assert isinstance(tie, NeedsSeasonChoice)
+    assert set(tie.candidates) == set(TIE_SEASONS)
+    assert isinstance(picked, Profile)
+    assert picked.season == TIE_SEASONS[1]
+    assert picked.axes == tie.axes
+
+
+def test_a_state_needs_exactly_one_input() -> None:
+    with pytest.raises(ValueError, match="either quiz_answers or selfie"):
+        ProfileState()

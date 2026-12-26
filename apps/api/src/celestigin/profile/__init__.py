@@ -20,9 +20,17 @@ from celestigin.profile.history import (
     latest_suggestion_entry,
     record_gold_silver,
     record_looks_right,
+    record_override,
     record_suggestion,
 )
-from celestigin.profile.natural import FEATURES, Feature, Skipped, skipped_features, usable_sample
+from celestigin.profile.natural import (
+    FEATURES,
+    Feature,
+    SelfieInput,
+    Skipped,
+    skipped_features,
+    usable_sample,
+)
 from celestigin.profile.quiz import (
     AnswerEffect,
     Contrast,
@@ -89,6 +97,7 @@ __all__ = [
     "Season",
     "SeasonEntry",
     "SeasonSuggestion",
+    "SelfieInput",
     "Skipped",
     "SliderBreakdown",
     "SliderReadings",
@@ -112,6 +121,7 @@ __all__ = [
     "rank_seasons",
     "record_gold_silver",
     "record_looks_right",
+    "record_override",
     "record_suggestion",
     "score_color_sample",
     "score_quiz",

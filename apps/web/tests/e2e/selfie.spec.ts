@@ -68,6 +68,41 @@ test("consent, selfie, result: only a Color Sample reaches the API", async ({
   expect(selfieCall).toBeDefined();
 });
 
+test("the face finder downloads compressed and stays under 5 MB", async ({
+  page,
+}) => {
+  await openSelfie(page);
+  await agree(page);
+  await page
+    .getByTestId("selfie-upload")
+    .setInputFiles(fixture("face-good.png"));
+  await expect(page).toHaveURL(/\/season$/);
+
+  const files = await page.evaluate(() =>
+    performance
+      .getEntriesByType("resource")
+      .filter((e) => new URL(e.name).pathname.startsWith("/face-finder/"))
+      .map((e) => {
+        const r = e as PerformanceResourceTiming;
+        return {
+          file: new URL(r.name).pathname,
+          bytes: r.encodedBodySize,
+          raw: r.decodedBodySize,
+        };
+      }),
+  );
+  const wasm = files.find((f) => f.file.endsWith(".wasm"));
+  expect(wasm).toBeDefined();
+  // The WASM must travel compressed (gzip from `next start`, gzip/brotli/zstd from Cloudflare).
+  expect(wasm!.bytes).toBeLessThan(wasm!.raw / 2);
+  const total = files.reduce((sum, f) => sum + f.bytes, 0);
+  test.info().annotations.push({
+    type: "face-finder-transfer-bytes",
+    description: `${total} (${files.map((f) => `${f.file}: ${f.bytes}/${f.raw}`).join(", ")})`,
+  });
+  expect(total).toBeLessThan(5 * 1024 * 1024);
+});
+
 test("consent is remembered", async ({ page }) => {
   await openSelfie(page);
   await agree(page);

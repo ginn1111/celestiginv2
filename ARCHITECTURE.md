@@ -10,7 +10,7 @@ Read this before adding or moving a module, route, graph node, seam or dependenc
 | API (`apps/api`) | Python FastAPI, Pydantic, SQLAlchemy 2 + Alembic, Procrastinate. uv, ruff, pyright strict, pytest. |
 | Agent (`apps/api/src/celestigin/celes`) | LangGraph, models through `init_chat_model` (`CELES_MODEL`, `ENRICH_MODEL` from env), `langgraph-checkpoint-postgres`. |
 | Data | Postgres everywhere: Docker Compose locally, Supabase in production (through the transaction pooler, prepared statements off). `pgvector` held in reserve. |
-| Color | Season palettes in one data table in code. CIEDE2000 in CIELAB through a maintained color library (e.g. `coloraide`). |
+| Color | Season palettes in one data table in code. CIEDE2000 in CIELAB through a maintained color library: `coloraide` on the API; `colorjs.io` in the browser, only for the Selfie Check's photo-quality checks. |
 | Hosting | Cloudflare Workers (web), Render free in Singapore (API), Supabase free in Singapore (DB), a GitHub Actions cron (jobs). |
 
 ## System Shape
@@ -32,16 +32,16 @@ GitHub Actions cron ─► sync catalog from AccessTrade (TikTok Shop) + drain P
 
 | Module | Interface | Hides | Status |
 |---|---|---|---|
-| `http/` | FastAPI app (`create_app`) and routers; `http/deps.py` holds `DbSession` and `CurrentUserId` | Routing, request and response models, cookie handling | exists (`GET /api/health`, `GET /api/me`) |
+| `http/` | FastAPI app (`create_app`) and routers; `http/deps.py` holds `DbSession` and `CurrentUserId`; `http/profile_out.py` the shared response models and `profile_out`; `http/suggest.py` the Suggestion flow both Quiz and selfie routes use | Routing, request and response models, cookie handling | exists (`GET /api/health`, `GET /api/me`, `DELETE /api/me/data`, `GET /api/seasons`, `/api/profiles/*` for the Quiz, Active Profile, switch, Override, nickname, delete, Looks right and gold-or-silver, `/api/profiles/selfie/*` for consent, Color Sample and pick) |
 | `celes/` | `stream_turn(session, message, deps) -> AsyncIterator[CelesEvent]` | Graph, prompt, tools, checkpointing | package exists, empty |
-| `profile/` | `effective_profile(state) -> Profile \| NeedsSeasonChoice` | Quiz scoring, tie detection between the top two seasons, override precedence, palette and style table merge | planned |
+| `profile/` | `effective_profile(state) -> Profile \| NeedsSeasonChoice`; `ProfileState` holds Quiz answers or a `SelfieInput` (Color Sample plus `include`) and an optional pick. Also the Season table, Season Profile store, Suggestion history and Breakdown | Quiz and Color Sample scoring, skipping unnatural hair and eyes, tie detection between the top two seasons, pick precedence, Season Profile and history rules, Overrides | exists (the palette and style merge with user overrides is planned) |
 | `constraints/` | `enforce(candidates, constraints) -> Enforced(kept, dropped[reason])` | Money math, exact-limit checks, mixed-currency rejection, total/per-item/per-store caps, pins, exclusions, avoid-color filter | planned |
 | `catalog/` | `search(query, profile, constraints)`, `get(id)` | SQL, tag and palette scoring, price pre-filter, inventory | planned |
 | `sync/` | `sync_catalog(network, db, limits) -> SyncReport`, `enrich(product_id, model)` | Paging, normalisation, dedupe, shop allowlist, upsert, stale marking, vision tagging | planned |
 | `affiliate/` | port `AffiliateNetwork{iter_feed, create_link}`, `resolve_link(product_id)` | AccessTrade auth, paging and schema; lazy link creation and cache; `sub_1..4` tracking | planned |
 | `sessions/` | `resolve_user(db, token) -> Resolved(user_id, new_token)` | Token hashing, new anonymous user on a missing, unknown or tampered token | exists |
 | `stylists/`, `videos/` | Small modules backed by Postgres | `videos` holds the oEmbed fetch and cache; stylists carry a list of seasons | planned |
-| `db/` | `make_engine(url)`, `models.Base`; migrations in `apps/api/migrations/` | Driver choice (psycopg 3, prepared statements off for the pooler), tables | exists (`users`, `sessions`) |
+| `db/` | `make_engine(url)`, `models.Base`; migrations in `apps/api/migrations/` | Driver choice (psycopg 3, prepared statements off for the pooler), tables | exists (`users`, `sessions`, `season_profiles`, `suggestion_history`, `selfie_consents`) |
 | `jobs/` | Wiring | Procrastinate tasks | planned |
 
 ### Seams
@@ -75,10 +75,12 @@ Ports exist only where something varies. Catalog and stylists query our own Post
 
 | Path | Purpose | Status |
 |---|---|---|
-| `app/` | Routes: `/` (quiz and season reveal) exists as a shell; `/celes`, `/boards`, `/admin/videos` planned | partial |
-| `components/` | UI components; `components/ui/` holds primitives | exists (`HealthPing`, `LanguageSwitch`) |
+| `app/` | Routes: `/` (start screen), `/quiz`, `/selfie`, `/season` (result, Breakdown, profile management), `/settings` exist; `/celes`, `/boards`, `/admin/videos` planned | partial |
+| `components/` | UI components; `components/ui/` holds primitives | exists (`HomeContent`, `Quiz`, `SelfieCheck`, `SelfieExtras`, `SeasonResult`, `Breakdown`, `TermDrawing`, `ProfileManager`, `Settings`, `HealthPing`, `LanguageSwitch`) |
 | `lib/api/` | Generated `openapi-fetch` client (`client.ts`, committed `openapi.json` and `schema.d.ts` from `pnpm gen:api`); the only way to reach the backend | exists |
 | `lib/i18n/` | Message tables (Vietnamese default, English) and `useT` / `useLanguage` hooks; Season names stay English (ADR 0002) | exists |
+| `lib/selfie/` | The Selfie Check's on-device part: face finding (MediaPipe on WASM, self-hosted under `public/face-finder`), photo-quality checks (`analyze.ts`, color math in `color.ts` via `colorjs.io`) and the in-memory capture. It sends only a Color Sample. Download: 14.4 MB raw, about 4.1 MB gzip (`next start`) or 2.9 MB brotli; Cloudflare compresses `application/wasm` too. `selfie.spec.ts` asserts the WASM travels compressed and the total stays under 5 MB | exists |
+| `lib/quiz.ts`, `lib/season-name.ts` | Quiz question wording and option ids; Season name formatting (`seasonName(entry, language)`; the 12 names come from `GET /api/seasons`) | exists |
 | `tests/e2e/` | Playwright tests, run against a production build | exists |
 | `next.config.ts`, `open-next.config.ts`, `wrangler.jsonc` | Rewrite to `API_ORIGIN`; OpenNext and Worker config | exists |
 

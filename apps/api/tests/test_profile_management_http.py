@@ -215,15 +215,15 @@ def test_a_retake_for_an_owned_season_refreshes_it_and_keeps_the_nickname(
     _check_invariant(db_conn)
 
 
-def test_a_later_suggestion_never_replaces_an_override(
+def test_a_retake_landing_on_an_override_refreshes_its_sample_and_keeps_season_and_mark(
     api_client: TestClient, db_conn: psycopg.Connection
 ) -> None:
     profile = _quiz(api_client, Season.SOFT_AUTUMN)  # suggested soft_autumn
     api_client.post(f"/api/profiles/{profile['id']}/override", json={"season": "true_autumn"})
     before = db_conn.execute("SELECT suggestion_input, axes FROM season_profiles").fetchall()
-    # A Suggestion for the overridden Season (true_autumn) activates the Override untouched.
     _quiz(api_client, Season.DEEP_WINTER)
 
+    # A Suggestion for the overridden Season (true_autumn) lands on the Override.
     again = _quiz(api_client, Season.TRUE_AUTUMN)
 
     assert (again["id"], again["season"], again["found_by"]) == (
@@ -231,12 +231,12 @@ def test_a_later_suggestion_never_replaces_an_override(
         "true_autumn",
         "override",
     )
-    assert again["suggested_season"] == "soft_autumn"
     assert again["is_active"] is True
     after = db_conn.execute(
         "SELECT suggestion_input, axes FROM season_profiles WHERE season = 'true_autumn'"
     ).fetchall()
-    assert after == before
+    assert after != before  # the new answers and their Breakdown replaced the old ones
+    assert after[0][0]["answers"] == dict(zip(_KEYS, PINNED[Season.TRUE_AUTUMN], strict=True))
     assert _check_invariant(db_conn) == [("deep_winter", False), ("true_autumn", True)]
 
 
@@ -266,3 +266,51 @@ def test_another_users_profile_is_not_found(api_client: TestClient, database_url
         assert other.patch(f"/api/profiles/{pid}", json={"nickname": "x"}).status_code == 404
         assert other.delete(f"/api/profiles/{pid}").status_code == 404
     assert _active(api_client) is not None
+
+
+def test_an_override_appends_the_kept_season_to_the_history(
+    api_client: TestClient, db_conn: psycopg.Connection
+) -> None:
+    profile = _quiz(api_client, Season.SOFT_AUTUMN)
+
+    api_client.post(f"/api/profiles/{profile['id']}/override", json={"season": "true_autumn"})
+    api_client.post(f"/api/profiles/{profile['id']}/override", json={"season": "true_autumn"})
+
+    rows = db_conn.execute(
+        "SELECT event, season, payload, profile_id = %s FROM suggestion_history"
+        " WHERE event = 'override' ORDER BY seq",
+        (profile["id"],),
+    ).fetchall()
+    assert rows == [("override", "true_autumn", {"from": "soft_autumn"}, True)]
+
+
+def test_an_override_to_an_owned_season_is_recorded_too(
+    api_client: TestClient, db_conn: psycopg.Connection
+) -> None:
+    edited = _quiz(api_client, Season.SOFT_AUTUMN)
+    _quiz(api_client, Season.DEEP_WINTER)
+
+    api_client.post(f"/api/profiles/{edited['id']}/override", json={"season": "deep_winter"})
+
+    rows = db_conn.execute(
+        "SELECT season, payload FROM suggestion_history WHERE event = 'override'"
+    ).fetchall()
+    assert rows == [("deep_winter", {"from": "soft_autumn"})]
+
+
+def test_a_profile_never_reads_the_confirmation_of_another_for_the_same_suggestion(
+    api_client: TestClient,
+) -> None:
+    # Soft Autumn is suggested, overridden to True Autumn, then suggested again: two profiles
+    # now share the suggested Season, but each has its own Suggestion entry.
+    first = _quiz(api_client, Season.SOFT_AUTUMN)
+    api_client.post(f"/api/profiles/{first['id']}/override", json={"season": "true_autumn"})
+    second = _quiz(api_client, Season.SOFT_AUTUMN)
+    assert second["id"] != first["id"]
+
+    confirmed = api_client.post("/api/profiles/active/looks-right").json()["profile"]
+
+    assert confirmed["breakdown"]["looks_right"] is True
+    listed = {p["id"]: p for p in api_client.get("/api/profiles").json()["profiles"]}
+    assert listed[second["id"]]["breakdown"]["looks_right"] is True
+    assert listed[first["id"]]["breakdown"]["looks_right"] is False
