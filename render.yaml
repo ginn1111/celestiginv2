@@ -17,6 +17,8 @@ services:
     healthCheckPath: /api/health
     autoDeployTrigger: "off"
     envVars:
+      - key: APP_ENV
+        value: production
       - key: WEB_CONCURRENCY
         value: "1"
       # Supabase -> Connect -> Transaction pooler (port 6543). Prepared statements must be off.

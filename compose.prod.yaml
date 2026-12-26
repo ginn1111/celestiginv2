@@ -45,6 +45,19 @@ services:
       postgres:
         condition: service_healthy
 
+  # One-shot: applies migrations, then exits. Render has no such service, so
+  # scripts/deploy.sh runs the same `alembic upgrade head` against Supabase.
+  migrate:
+    build:
+      context: ./apps/api
+    image: celestigin-api:prod
+    init: true
+    command: [alembic, upgrade, head]
+    environment:
+      DATABASE_URL: postgresql://celestigin:celestigin@pooler:5432/celestigin
+    depends_on:
+      - pooler
+
   api:
     build:
       context: ./apps/api
@@ -58,10 +71,12 @@ services:
       DATABASE_URL: postgresql://celestigin:celestigin@pooler:5432/celestigin
       # Render sets PORT; prove the image honours it.
       PORT: 10000
+      APP_ENV: production
     ports:
       - ${API_PORT:-8000}:10000
     depends_on:
-      - pooler
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:10000/api/health', timeout=3)"]
       interval: 10s
