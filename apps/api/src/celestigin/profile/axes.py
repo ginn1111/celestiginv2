@@ -1,0 +1,88 @@
+"""Axis positions and the Season Suggestion they lead to.
+
+Every input (Quiz answers now, a Color Sample later) is first reduced to ``AxisPositions``. This
+module maps positions to a Season: the nearest Season centroid wins, and when the runner-up is
+within ``TIE_MARGIN`` of it the Suggestion names both so the user taps one.
+"""
+
+import math
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from celestigin.profile.season_table import Season
+
+AxisName = Literal["undertone", "value", "chroma"]
+
+# A Suggestion is "close" when the second Season is this much farther (in axis units) than the
+# first. Pinned by tests/profile/test_axes.py.
+TIE_MARGIN = 0.1
+
+
+class AxisPositions(BaseModel):
+    """Where a person sits on each axis, -1..1.
+
+    ``-1`` is the left end of the slider (cool, light, soft) and ``1`` the right end (warm, deep,
+    bright), matching ``SliderReadings`` in the Season table.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    undertone: float = Field(ge=-1, le=1)
+    value: float = Field(ge=-1, le=1)
+    chroma: float = Field(ge=-1, le=1)
+
+
+# Where each Season sits: (undertone, value, chroma). Spring and Autumn are warm, Summer and
+# Winter cool; inside a family the Season is named for its strongest trait (light, deep, soft,
+# bright) or "true" when none stands out.
+_CENTROIDS: dict[Season, AxisPositions] = {
+    Season.LIGHT_SPRING: AxisPositions(undertone=0.6, value=-0.9, chroma=0.2),
+    Season.TRUE_SPRING: AxisPositions(undertone=0.8, value=-0.3, chroma=0.1),
+    Season.BRIGHT_SPRING: AxisPositions(undertone=0.5, value=-0.2, chroma=1.0),
+    Season.LIGHT_SUMMER: AxisPositions(undertone=-0.5, value=-0.9, chroma=-0.2),
+    Season.TRUE_SUMMER: AxisPositions(undertone=-0.8, value=-0.3, chroma=-0.1),
+    Season.SOFT_SUMMER: AxisPositions(undertone=-0.5, value=0.1, chroma=-1.0),
+    Season.SOFT_AUTUMN: AxisPositions(undertone=0.5, value=0.1, chroma=-1.0),
+    Season.TRUE_AUTUMN: AxisPositions(undertone=0.8, value=0.3, chroma=-0.1),
+    Season.DEEP_AUTUMN: AxisPositions(undertone=0.6, value=0.9, chroma=0.0),
+    Season.DEEP_WINTER: AxisPositions(undertone=-0.6, value=0.9, chroma=0.2),
+    Season.TRUE_WINTER: AxisPositions(undertone=-0.8, value=0.3, chroma=0.1),
+    Season.BRIGHT_WINTER: AxisPositions(undertone=-0.5, value=0.1, chroma=1.0),
+}
+
+
+class SeasonSuggestion(BaseModel):
+    """One clear Season."""
+
+    model_config = ConfigDict(frozen=True)
+
+    season: Season
+    axes: AxisPositions
+
+
+class NeedsSeasonChoice(BaseModel):
+    """The top two Seasons are within ``TIE_MARGIN``; the user picks one. ``candidates`` is
+    ordered nearest first."""
+
+    model_config = ConfigDict(frozen=True)
+
+    candidates: tuple[Season, Season]
+    axes: AxisPositions
+
+
+def _distance(a: AxisPositions, b: AxisPositions) -> float:
+    return math.dist((a.undertone, a.value, a.chroma), (b.undertone, b.value, b.chroma))
+
+
+def rank_seasons(axes: AxisPositions) -> list[Season]:
+    """All 12 Seasons, nearest first. Ties on distance break in Season table order."""
+    return sorted(_CENTROIDS, key=lambda s: _distance(axes, _CENTROIDS[s]))
+
+
+def suggest_season(axes: AxisPositions) -> SeasonSuggestion | NeedsSeasonChoice:
+    """Deterministic: the same positions always give the same Suggestion."""
+    first, second = rank_seasons(axes)[:2]
+    if _distance(axes, _CENTROIDS[second]) - _distance(axes, _CENTROIDS[first]) < TIE_MARGIN:
+        return NeedsSeasonChoice(candidates=(first, second), axes=axes)
+    return SeasonSuggestion(season=first, axes=axes)

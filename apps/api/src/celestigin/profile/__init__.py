@@ -1,5 +1,26 @@
-"""Personal color profile: the Season table and, later, scoring and effective profile."""
+"""Personal color profile: Season table, Quiz scoring, `effective_profile`, Season Profiles."""
 
+from celestigin.profile.axes import (
+    TIE_MARGIN,
+    AxisName,
+    AxisPositions,
+    NeedsSeasonChoice,
+    SeasonSuggestion,
+    rank_seasons,
+    suggest_season,
+)
+from celestigin.profile.effective import Profile, ProfileState, effective_profile
+from celestigin.profile.quiz import (
+    AnswerEffect,
+    Contrast,
+    Depth,
+    Jewelry,
+    QuizAnswers,
+    QuizScore,
+    Sun,
+    Vein,
+    score_quiz,
+)
 from celestigin.profile.season_table import (
     SEASON_TABLE,
     TABLE_VERSION,
@@ -12,16 +33,38 @@ from celestigin.profile.season_table import (
     Source,
     season_entry,
 )
+from celestigin.profile.store import activate_suggestion, get_active_profile
 
 __all__ = [
     "SEASON_TABLE",
     "TABLE_VERSION",
+    "TIE_MARGIN",
+    "AnswerEffect",
+    "AxisName",
+    "AxisPositions",
     "AxisReading",
     "Bilingual",
+    "Contrast",
+    "Depth",
+    "Jewelry",
+    "NeedsSeasonChoice",
     "PaletteColor",
+    "Profile",
+    "ProfileState",
+    "QuizAnswers",
+    "QuizScore",
     "Season",
     "SeasonEntry",
+    "SeasonSuggestion",
     "SliderReadings",
     "Source",
+    "Sun",
+    "Vein",
+    "activate_suggestion",
+    "effective_profile",
+    "get_active_profile",
+    "rank_seasons",
+    "score_quiz",
     "season_entry",
+    "suggest_season",
 ]
