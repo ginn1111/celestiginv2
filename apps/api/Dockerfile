@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Targets:
-#   dev  - compose.yaml; dev deps, uvicorn --reload, source synced by Compose Watch
+#   dev  - compose.yaml; dev deps, fastapi dev (auto-reload), source synced by Compose Watch
 #   prod - the last stage, so Render builds it by default; also compose.prod.yaml
 
 ARG PYTHON_VERSION=3.12

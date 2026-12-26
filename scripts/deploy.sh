@@ -24,19 +24,21 @@ require() {
   done
 }
 
-# Render builds from git and Cloudflare from this checkout, so both must be
-# the pushed commit.
+# Render builds `branch` from render.yaml and Cloudflare builds this checkout,
+# so HEAD must be that pushed commit.
+deploy_branch=main
+
 require_pushed() {
   [[ -z $(git -C "$root" status --porcelain) ]] || die "working tree is dirty; commit or stash first"
-  git -C "$root" fetch --quiet origin "$DEPLOY_BRANCH"
+  git -C "$root" fetch --quiet origin "$deploy_branch"
   local head remote
   head=$(git -C "$root" rev-parse HEAD)
-  remote=$(git -C "$root" rev-parse "origin/$DEPLOY_BRANCH")
-  [[ $head == "$remote" ]] || die "HEAD $head is not origin/$DEPLOY_BRANCH $remote; push or check out $DEPLOY_BRANCH"
+  remote=$(git -C "$root" rev-parse "origin/$deploy_branch")
+  [[ $head == "$remote" ]] || die "HEAD $head is not origin/$deploy_branch $remote; push or check out $deploy_branch"
 }
 
 deploy_api() {
-  log "Triggering Render deploy of origin/$DEPLOY_BRANCH"
+  log "Triggering Render deploy of origin/$deploy_branch"
   curl --fail-with-body --silent --show-error --request POST "$RENDER_DEPLOY_HOOK_URL"
   printf '\nRender is building; follow it in the dashboard. Health check: %s/api/health\n' "$API_ORIGIN"
 }
@@ -64,7 +66,6 @@ set -a
 # shellcheck source=/dev/null
 source "$env_file"
 set +a
-: "${DEPLOY_BRANCH:=main}"
 
 require "${needs[@]}"
 require_pushed

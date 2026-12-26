@@ -1,6 +1,6 @@
 # Repository Guidelines
 
-> **Status: greenfield.** No code exists yet. The stack, layout and commands below are the decided defaults for scaffolding. When you scaffold or change any of them, update this file, `ARCHITECTURE.md` or `RULES.md` in the same change. Do not document something as working until it is in the repo.
+> **Status: scaffold.** The API serves only `/api/health` and the web app is a shell. Verification lanes, CI, Docker and deploy tooling exist; no product modules exist yet. When you change the stack, layout or commands, update this file, `ARCHITECTURE.md` or `RULES.md` in the same change. Do not document something as working until it is in the repo.
 
 - **`ARCHITECTURE.md`**: read before adding or moving a module, route, graph node, seam or dependency. It covers the tech stack, system shape and directory layout per side.
 - **`RULES.md`**: read before writing code on any side. It covers conventions for all sides, frontend, backend and agent, including the required test cases.
@@ -19,7 +19,7 @@ Verification (exists; see Done Gate):
 
 ```bash
 make verify                           # every lane below
-make verify-api                       # apps/api minus tests/celes: ruff + pyright, pytest, pip-audit
+make verify-api                       # all of apps/api: ruff + pyright; pytest minus tests/celes; pip-audit
 make verify-agent                     # celes/ + tests/celes: ruff + pyright, pytest, pip-audit
 make verify-web                       # eslint + prettier + tsc, Playwright e2e on a prod build, pnpm audit + signatures
 make audit-secrets                    # gitleaks over the full git history (pinned binary in .tools/)
@@ -33,7 +33,7 @@ Each lane is also split into `<side>-lint`, `<side>-test` and `<side>-audit` tar
 Docker and deploy (exist):
 
 ```bash
-docker compose up --watch             # dev: postgres, api :8000, web :3000, hot reload (compose.yaml)
+make dev                              # dev: postgres, api :8000, web :3000, hot reload (docker compose up --build --watch)
 docker compose up -d postgres         # only Postgres, for host-side pytest
 docker compose -f compose.prod.yaml up --build --wait   # production builds locally, web on :8787
 scripts/deploy.sh [all|api|web]       # Render deploy hook, then OpenNext build + deploy to Cloudflare
@@ -66,7 +66,7 @@ pnpm gen:api                          # openapi-typescript from the API schema
 pnpm test:e2e                         # playwright test
 ```
 
-Secrets go in `.env` files that git ignores: `DATABASE_URL`, `CELES_MODEL`, `ENRICH_MODEL`, the LLM provider key, `ACCESSTRADE_ACCESS_KEY` and the admin credential. Keep `.env.example` up to date.
+Secrets go in `.env` files that git ignores: `DATABASE_URL`, `CELES_MODEL`, `ENRICH_MODEL`, the LLM provider key, `ACCESSTRADE_ACCESS_KEY` and `ADMIN_TOKEN`. Keep `.env.example` up to date.
 
 ## Runtime/Tooling Preferences
 
@@ -83,3 +83,17 @@ The lanes enforce these rules, so do not loosen them to get green:
 - pytest runs with `--disable-socket`. No test reaches an LLM, AccessTrade or oEmbed. A test that needs Postgres opts in with `@pytest.mark.allow_hosts`.
 - Ruff bans importing provider SDKs (`openai`, `langchain_openai`, …), so models load only through `init_chat_model`. It also bans `langchain_experimental` and `langchain_community`.
 - Ruff's `S` (bandit) rules and eslint's `security`, `react/no-danger` and `react/jsx-no-target-blank` rules are errors. To suppress one, disable it on that line and give the reason.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues for `ginn1111/celestiginv2`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
