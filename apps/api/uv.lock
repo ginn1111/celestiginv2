@@ -79,6 +79,7 @@ name = "celestigin"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "coloraide" },
     { name = "fastapi", extra = ["standard"] },
 ]
 
@@ -92,7 +93,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "fastapi", extras = ["standard"], specifier = ">=0.168.4" }]
+requires-dist = [
+    { name = "coloraide", specifier = ">=8.19" },
+    { name = "fastapi", extras = ["standard"], specifier = ">=0.168.4" },
+]
 
 [package.metadata.requires-dev]
 dev = [
@@ -250,6 +254,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/45/37/edbf1b0707709013c0cf2e8317e03d97ed29bf4cac709fe328904ae92a38/click-8.5.1.tar.gz", hash = "sha256:9bbfada76703fd1d784b83eea012e3e8c6a001a876543ef104fa56aaaeb072b4", size = 399151, upload-time = "2026-11-06T17:37:01.021Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl", hash = "sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37", size = 126163, upload-time = "2026-11-06T17:36:59.287Z" },
+]
+
+[[package]]
+name = "coloraide"
+version = "8.19"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/3e/9a/fd418d81ed69a3f62807f5aec65fe6154a6c6425f46fe25c1b560f5a8010/coloraide-8.19.tar.gz", hash = "sha256:07adcdd857388c7a716b89232095089b30413c2bf231b6bee590eaf08ee0a202", size = 28302615, upload-time = "2026-12-25T23:41:00.345Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/01/1a/532837454b036cb917d8cd1d3be63685a67b9cfecfb256a2f26c976ab22f/coloraide-8.19-py3-none-any.whl", hash = "sha256:3fc25666142ba7be14aa7b78cf9019cbefd4258b95f57d1e67f15546fcfb62c3", size = 402897, upload-time = "2026-12-25T23:40:58.51Z" },
 ]
 
 [[package]]
