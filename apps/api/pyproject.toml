@@ -5,6 +5,7 @@ description = "Celestigin API and the Celes agent"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
+    "coloraide>=8.19",
     "fastapi[standard]>=0.168.4",
     "psycopg[binary]>=3.3.11",
     "sqlalchemy[asyncio]>=2.1.10",
