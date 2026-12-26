@@ -32,6 +32,7 @@ const eslintConfig = defineConfig([
     "test-results/**",
     ".open-next/**",
     ".wrangler/**",
+    "lib/api/schema.d.ts",
   ]),
 ]);
 

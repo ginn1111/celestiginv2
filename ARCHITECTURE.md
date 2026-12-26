@@ -74,8 +74,9 @@ Ports exist only where something varies. Catalog and stylists query our own Post
 | Path | Purpose | Status |
 |---|---|---|
 | `app/` | Routes: `/` (quiz and season reveal) exists as a shell; `/celes`, `/boards`, `/admin/videos` planned | partial |
-| `components/` | UI components; `components/ui/` holds primitives | exists (`HealthPing`) |
-| `lib/api/` | Generated `openapi-fetch` client; the only way to reach the backend once `pnpm gen:api` exists | planned |
+| `components/` | UI components; `components/ui/` holds primitives | exists (`HealthPing`, `LanguageSwitch`) |
+| `lib/api/` | Generated `openapi-fetch` client (`client.ts`, committed `openapi.json` and `schema.d.ts` from `pnpm gen:api`); the only way to reach the backend | exists |
+| `lib/i18n/` | Message tables (Vietnamese default, English) and `useT` / `useLanguage` hooks; Season names stay English (ADR 0002) | exists |
 | `tests/e2e/` | Playwright tests, run against a production build | exists |
 | `next.config.ts`, `open-next.config.ts`, `wrangler.jsonc` | Rewrite to `API_ORIGIN`; OpenNext and Worker config | exists |
 
