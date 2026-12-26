@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
-  BRIGHT_WINTER_OR_LIGHT_SUMMER_ANSWERS,
+  BRIGHT_WINTER_OR_BRIGHT_SPRING_ANSWERS,
   SOFT_AUTUMN_ANSWERS,
   startQuiz,
   takeQuiz,
@@ -80,7 +80,7 @@ test("the questions switch to English", async ({ page }) => {
 test("a tie asks the user to pick, and the pick becomes the result", async ({
   page,
 }) => {
-  await takeQuiz(page, BRIGHT_WINTER_OR_LIGHT_SUMMER_ANSWERS);
+  await takeQuiz(page, BRIGHT_WINTER_OR_BRIGHT_SPRING_ANSWERS);
 
   await expect(
     page.getByRole("heading", { name: "Hai mùa rất gần nhau" }),
@@ -95,9 +95,9 @@ test("a tie asks the user to pick, and the pick becomes the result", async ({
     page.getByRole("link", { name: "Trả lời 5 câu hỏi thay thế" }),
   ).toBeVisible();
 
-  await takeQuiz(page, BRIGHT_WINTER_OR_LIGHT_SUMMER_ANSWERS);
-  await page.getByTestId("pick-light_summer").click();
+  await takeQuiz(page, BRIGHT_WINTER_OR_BRIGHT_SPRING_ANSWERS);
+  await page.getByTestId("pick-bright_spring").click();
 
   await expect(page).toHaveURL(/\/season$/);
-  await expect(page.getByTestId("season-name")).toHaveText(/^Light Summer/);
+  await expect(page.getByTestId("season-name")).toHaveText(/^Bright Spring/);
 });

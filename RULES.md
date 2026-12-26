@@ -16,6 +16,7 @@ Read this before writing code on any side. Where tooling enforces a rule (ruff, 
 
 - TypeScript strict, ESM, Prettier. Files are `kebab-case.ts`, components `PascalCase.tsx`.
 - No DB access, no domain logic, no server actions with logic. Server components and route handlers only forward the session cookie to FastAPI.
+- The only browser-side color math is the photo-quality checks in `lib/selfie/` (they need the photo's pixels), done with `colorjs.io`; Season scoring and palette comparison stay on the API.
 - Reach the backend only through same-origin `/api/*`. Use the generated client in `lib/api/` (regenerate with `pnpm gen:api`) and never hand-write API types.
 - Every user-facing string goes through `useT()` with a key in both languages of `lib/i18n/messages.ts`. Season names stay English (ADR 0002).
 - The Workers free plan allows 10 ms CPU per request: keep SSR thin and prerender static pages.
@@ -42,7 +43,7 @@ pytest runs with `--disable-socket`: no test reaches an LLM, AccessTrade or oEmb
 
 Required cases:
 
-- **`effective_profile`**: one pinned expected season per quiz answer set; a tie within the margin returns `NeedsSeasonChoice` with both candidates; a manual pick overrides the quiz result.
+- **`effective_profile`**: one pinned expected season per quiz answer set; a tie within the margin returns `NeedsSeasonChoice` with both candidates; a manual pick overrides the quiz result; a Color Sample takes the same path. Across all 243 answer sets ties stay at or under 10% and every Season gets clear results.
 - **`enforce`**: a total at the exact limit, over by one minor unit (1 đồng for VND), mixed currencies (rejected), and a product whose dominant color is on the season's avoid list (dropped with a reason).
 - **Override merge**: user palette and style overrides take precedence over the season table.
 - **Celes**: tested with `GenericFakeChatModel` and `InMemorySaver`. The key test: a fake LLM proposes an over-budget outfit and an excluded item, and neither appears in the event stream.

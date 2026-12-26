@@ -1,12 +1,7 @@
 import { expect, type Page } from "@playwright/test";
+import type { components } from "../../lib/api/schema";
 
-export type QuizAnswerSet = {
-  vein: "blue_purple" | "green" | "mixed";
-  jewelry: "silver" | "gold" | "both";
-  sun: "burns" | "burns_then_tans" | "tans";
-  depth: "light" | "medium" | "dark";
-  contrast: "low" | "medium" | "high";
-};
+export type QuizAnswerSet = components["schemas"]["QuizAnswers"];
 
 // Pinned on the API side (tests/profile/test_effective_profile.py): scores soft_autumn.
 export const SOFT_AUTUMN_ANSWERS: QuizAnswerSet = {
@@ -17,12 +12,12 @@ export const SOFT_AUTUMN_ANSWERS: QuizAnswerSet = {
   contrast: "low",
 };
 
-// Pinned on the API side: bright_winter and light_summer are too close to call.
-export const BRIGHT_WINTER_OR_LIGHT_SUMMER_ANSWERS: QuizAnswerSet = {
+// Pinned on the API side: bright_winter and bright_spring are too close to call.
+export const BRIGHT_WINTER_OR_BRIGHT_SPRING_ANSWERS: QuizAnswerSet = {
   vein: "blue_purple",
-  jewelry: "silver",
-  sun: "burns",
-  depth: "light",
+  jewelry: "gold",
+  sun: "tans",
+  depth: "medium",
   contrast: "high",
 };
 

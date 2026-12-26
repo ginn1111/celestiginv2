@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { useLanguage, useT } from "@/lib/i18n/language";
-import { englishSeasonName, SEASON_IDS, seasonName } from "@/lib/season-name";
+import { seasonName, type SeasonEntry } from "@/lib/season-name";
 
 type Profile = components["schemas"]["ProfileOut"];
 type SeasonId = components["schemas"]["Season"];
@@ -21,6 +21,7 @@ export function ProfileManager({
   const t = useT();
   const language = useLanguage();
   const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [seasons, setSeasons] = useState<SeasonEntry[]>([]);
   const [failed, setFailed] = useState(false);
   const [nickname, setNickname] = useState(active.nickname ?? "");
   const [overrideTo, setOverrideTo] = useState<SeasonId>(active.season);
@@ -34,6 +35,14 @@ export function ProfileManager({
       .GET("/api/profiles")
       .then(({ data }) => {
         if (!cancelled && data) setProfiles(data.profiles);
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
+    api
+      .GET("/api/seasons")
+      .then(({ data }) => {
+        if (!cancelled && data) setSeasons(data.seasons);
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -88,6 +97,9 @@ export function ProfileManager({
       return data ? data.profile : undefined;
     });
 
+  const suggested = seasons.find((s) => s.season === active.suggested_season);
+  const suggestedName = suggested ? seasonName(suggested, language) : "";
+
   return (
     <section aria-label={t("profiles.title")}>
       <h2>{t("profiles.title")}</h2>
@@ -109,17 +121,18 @@ export function ProfileManager({
         ))}
       </ul>
 
-      {active.found_by === "override" && (
-        <p data-testid="override-note">
-          {t("profiles.overridden")}{" "}
-          {t(
-            active.suggested_by === "selfie"
-              ? "profiles.selfieSuggested"
-              : "profiles.quizSuggested",
-          )}{" "}
-          {englishSeasonName(active.suggested_season)}
-        </p>
-      )}
+      {active.found_by === "override" &&
+        active.suggested_season !== active.season && (
+          <p data-testid="override-note">
+            {t("profiles.overridden")}{" "}
+            {t(
+              active.suggested_by === "selfie"
+                ? "profiles.selfieSuggested"
+                : "profiles.quizSuggested",
+            )}{" "}
+            {suggestedName}
+          </p>
+        )}
 
       <div>
         <label>
@@ -129,9 +142,9 @@ export function ProfileManager({
             value={overrideTo}
             onChange={(e) => setOverrideTo(e.target.value as SeasonId)}
           >
-            {SEASON_IDS.map((s) => (
-              <option key={s} value={s}>
-                {englishSeasonName(s)}
+            {seasons.map((s) => (
+              <option key={s.season} value={s.season}>
+                {seasonName(s, language)}
               </option>
             ))}
           </select>

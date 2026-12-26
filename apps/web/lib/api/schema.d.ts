@@ -246,6 +246,26 @@ export interface paths {
         patch: operations["rename_profile_api_profiles__profile_id__patch"];
         trace?: never;
     };
+    "/api/seasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Seasons
+         * @description Every Season with its English and Vietnamese name, in Season table order.
+         */
+        get: operations["seasons_api_seasons_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/profiles/selfie/consent": {
         parameters: {
             query?: never;
@@ -425,7 +445,8 @@ export interface components {
         };
         /**
          * NeedsChoice
-         * @description Two Seasons are too close to call. Nothing is saved; send `QuizPick` to choose.
+         * @description Two Seasons are too close to call. Nothing is saved; send the input again with a
+         *     `season` (the quiz or selfie `pick` route) to choose.
          */
         NeedsChoice: {
             /**
@@ -540,6 +561,11 @@ export interface components {
          * @enum {string}
          */
         Season: "light_spring" | "true_spring" | "bright_spring" | "light_summer" | "true_summer" | "soft_summer" | "soft_autumn" | "true_autumn" | "deep_autumn" | "deep_winter" | "true_winter" | "bright_winter";
+        /** SeasonList */
+        SeasonList: {
+            /** Seasons */
+            seasons: components["schemas"]["SeasonName"][];
+        };
         /** SeasonName */
         SeasonName: {
             season: components["schemas"]["Season"];
@@ -566,12 +592,12 @@ export interface components {
         /** SelfiePick */
         SelfiePick: {
             sample: components["schemas"]["ColorSample"];
-            season: components["schemas"]["Season"];
             /**
              * Include
              * @default []
              */
             include: ("hair" | "eyes")[];
+            season: components["schemas"]["Season"];
         };
         /**
          * SelfieSample
@@ -1069,6 +1095,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seasons_api_seasons_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonList"];
                 };
             };
         };

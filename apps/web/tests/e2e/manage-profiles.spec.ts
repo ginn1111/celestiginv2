@@ -28,11 +28,25 @@ test("switch, Override, nickname, delete the active profile, delete the last", a
   await page.getByTestId("switch-soft_autumn").click();
   await expect(name).toHaveText("Soft Autumn (Thu Dịu)");
 
+  // The result page offers both retakes.
+  await expect(
+    page.getByRole("link", { name: "Chụp lại ảnh selfie" }),
+  ).toHaveAttribute("href", "/selfie");
+
+  // The Override picker names Seasons like everywhere else (ADR 0002).
+  await expect(
+    page.getByTestId("override-select").locator("option", {
+      hasText: "True Autumn (Thu Ấm)",
+    }),
+  ).toHaveCount(1);
+
   // Override to a Season without a profile: keeps the original Suggestion.
   await page.getByTestId("override-select").selectOption("true_autumn");
   await page.getByTestId("override-apply").click();
   await expect(name).toHaveText(/^True Autumn/);
-  await expect(page.getByTestId("override-note")).toContainText("Soft Autumn");
+  await expect(page.getByTestId("override-note")).toContainText(
+    "Soft Autumn (Thu Dịu)",
+  );
 
   // Override to an owned Season switches to it.
   await page.getByTestId("override-select").selectOption("deep_winter");
