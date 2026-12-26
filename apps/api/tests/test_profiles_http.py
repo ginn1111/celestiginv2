@@ -146,7 +146,7 @@ def test_a_new_quiz_replaces_the_stored_suggestion_of_a_quiz_profile(
     assert stored[0]["answers"]["jewelry"] == "gold"
 
 
-def test_an_override_profile_keeps_how_it_was_found(
+def test_a_retake_on_an_override_refreshes_the_suggestion_and_keeps_the_mark(
     api_client: TestClient, db_conn: psycopg.Connection
 ) -> None:
     api_client.post("/api/profiles/quiz", json=_body(PINNED[Season.SOFT_AUTUMN]))
@@ -157,7 +157,7 @@ def test_an_override_profile_keeps_how_it_was_found(
 
     api_client.post("/api/profiles/quiz", json=_body(PINNED[Season.SOFT_AUTUMN]))
 
-    assert _rows(db_conn) == [("soft_autumn", True, "override", "true_autumn")]
+    assert _rows(db_conn) == [("soft_autumn", True, "override", "soft_autumn")]
 
 
 def test_profiles_belong_to_the_session(api_client: TestClient, database_url: str) -> None:

@@ -10,7 +10,6 @@ tests/test_selfie_http.py; dark natural-looking dye slips through and Overrides 
 from collections.abc import Callable
 from typing import Literal
 
-from coloraide import Color
 from pydantic import BaseModel, ConfigDict
 
 from celestigin.profile.color_sample import ColorSample, Rgb
@@ -31,6 +30,16 @@ EYES_MIN_TINT_CHROMA = 20.0
 EYES_UNNATURAL_HUE = (295.0, 20.0)  # from, to (wraps through 0)
 
 
+class SelfieInput(BaseModel):
+    """A Color Sample with the hair or eyes the user says are natural although they look dyed:
+    everything a selfie Suggestion is scored from."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    sample: ColorSample
+    include: tuple[Feature, ...] = ()
+
+
 class Skipped(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -38,14 +47,8 @@ class Skipped(BaseModel):
     reason: SkipReason
 
 
-def _lch(color: Rgb) -> tuple[float, float]:
-    lch = Color("srgb", [color.r / 255, color.g / 255, color.b / 255]).convert("lch")
-    _, chroma, hue = lch.coords(nans=False)
-    return chroma, hue
-
-
 def _hair_reason(color: Rgb) -> SkipReason | None:
-    chroma, hue = _lch(color)
+    _, chroma, hue = color.lch()
     if chroma > HAIR_MAX_CHROMA:
         return "vivid"
     low, high = HAIR_HUE_RANGE
@@ -55,7 +58,7 @@ def _hair_reason(color: Rgb) -> SkipReason | None:
 
 
 def _eyes_reason(color: Rgb) -> SkipReason | None:
-    chroma, hue = _lch(color)
+    _, chroma, hue = color.lch()
     if chroma > EYES_MAX_CHROMA:
         return "vivid"
     start, end = EYES_UNNATURAL_HUE

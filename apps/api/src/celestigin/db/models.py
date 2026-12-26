@@ -103,13 +103,14 @@ class SuggestionHistory(Base):
     __tablename__ = "suggestion_history"
     __table_args__ = (
         CheckConstraint(
-            "event IN ('suggestion', 'pick', 'looks_right', 'gold_silver_answer')",
+            "event IN ('suggestion', 'pick', 'override', 'looks_right', 'gold_silver_answer')",
             name="ck_suggestion_history_event",
         ),
         CheckConstraint(
             "source IS NULL OR source IN ('quiz', 'selfie')", name="ck_suggestion_history_source"
         ),
         Index("ix_suggestion_history_user_seq", "user_id", "seq"),
+        Index("ix_suggestion_history_profile", "profile_id", "seq"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -117,6 +118,9 @@ class SuggestionHistory(Base):
     seq: Mapped[int] = mapped_column(BigInteger, Identity(), unique=True)
     user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"))
     event: Mapped[str] = mapped_column(String(24))
+    # The Season Profile a suggestion, pick or override entry produced or changed. No foreign key:
+    # history outlives a deleted profile.
+    profile_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     # The entry a `looks_right` confirms.
     ref_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("suggestion_history.id"))
     # "quiz" or "selfie" for suggestion and pick entries.

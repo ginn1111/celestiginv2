@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from celestigin.db.models import SeasonProfile, SelfieConsent, SuggestionHistory, User
 from celestigin.profile.axes import AxisPositions
+from celestigin.profile.history import record_override, record_suggestion
 from celestigin.profile.season_table import Season
 
 
@@ -78,11 +79,13 @@ async def override_season(
 
     To a Season the user has no profile for: the profile takes that Season and is marked
     "override"; its original Suggestion (`suggested_season`, input, axes) stays. To a Season the
-    user already holds: that profile becomes active and the edited one is left untouched.
+    user already holds: that profile becomes active and the edited one is left untouched. Either
+    way the Season the user kept is appended to the history.
     """
     await _lock_user(db, user_id)
     profile = await _own_profile(db, user_id, profile_id)
     if profile.season != season.value:
+        await record_override(db, user_id, profile.id, was=Season(profile.season), kept=season)
         result = await db.execute(
             select(SeasonProfile).where(
                 SeasonProfile.user_id == user_id, SeasonProfile.season == season.value
@@ -148,13 +151,16 @@ async def activate_suggestion(
     found_by: str,
     suggestion_input: dict[str, Any],
     axes: AxisPositions,
+    event: str = "suggestion",
+    candidates: tuple[Season, Season] | None = None,
 ) -> SeasonProfile:
     """Apply a single-Season Suggestion: save a new profile, or reactivate the user's existing
-    one for that Season, and make it the Active Profile. Commits.
+    one for that Season, make it the Active Profile and append the Suggestion to the history
+    (``event`` is ``suggestion`` or ``pick``; a pick passes the two ``candidates``). Commits.
 
-    An existing profile keeps its nickname. Its stored suggestion (input, axes, how it was found)
-    is replaced by the newest, unless the user overrode it: an Override's "found by" and original
-    Suggestion stay.
+    An existing profile keeps its nickname. Its stored Suggestion (input, axes,
+    ``suggested_season``) is replaced by the newest, and so is "found by", unless the user
+    overrode it: an Override keeps its Season and its "override" mark.
     """
     await _lock_user(db, user_id)
     now = datetime.now(UTC)
@@ -188,11 +194,23 @@ async def activate_suggestion(
     else:
         if profile.found_by != "override":
             profile.found_by = found_by
-            profile.suggested_season = season.value
-            profile.suggestion_input = suggestion_input
-            profile.axes = axes.model_dump()
+        profile.suggested_season = season.value
+        profile.suggestion_input = suggestion_input
+        profile.axes = axes.model_dump()
         profile.is_active = True
         profile.last_used_at = now
+    await db.flush()
+    await record_suggestion(
+        db,
+        user_id,
+        event=event,
+        source=found_by,
+        suggestion_input=suggestion_input,
+        axes=axes,
+        season=season,
+        candidates=candidates,
+        profile_id=profile.id,
+    )
     await db.commit()
     return profile
 

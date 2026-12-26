@@ -12,6 +12,7 @@ from celestigin.db.engine import make_engine
 from celestigin.http.deps import CurrentUserId
 from celestigin.http.me import router as me_router
 from celestigin.http.profiles import router as profiles_router
+from celestigin.http.seasons import router as seasons_router
 from celestigin.http.selfie import router as selfie_router
 
 
@@ -48,6 +49,7 @@ def create_app(database_url: str | None = None, *, secure_cookies: bool | None =
 
     app.include_router(me_router)
     app.include_router(profiles_router)
+    app.include_router(seasons_router)
     app.include_router(selfie_router)
 
     return app
