@@ -5,10 +5,12 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Identity,
     Index,
     String,
     UniqueConstraint,
@@ -92,3 +94,40 @@ class SelfieConsent(Base):
         Uuid, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
     agreed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SuggestionHistory(Base):
+    """Append-only log of what the app suggested and what the user did with it. Rows are inserted
+    and never updated (a trigger enforces it); see `profile.history` for the events."""
+
+    __tablename__ = "suggestion_history"
+    __table_args__ = (
+        CheckConstraint(
+            "event IN ('suggestion', 'pick', 'looks_right', 'gold_silver_answer')",
+            name="ck_suggestion_history_event",
+        ),
+        CheckConstraint(
+            "source IS NULL OR source IN ('quiz', 'selfie')", name="ck_suggestion_history_source"
+        ),
+        Index("ix_suggestion_history_user_seq", "user_id", "seq"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    # Insert order; ties on created_at (same transaction) still sort.
+    seq: Mapped[int] = mapped_column(BigInteger, Identity(), unique=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"))
+    event: Mapped[str] = mapped_column(String(24))
+    # The entry a `looks_right` confirms.
+    ref_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("suggestion_history.id"))
+    # "quiz" or "selfie" for suggestion and pick entries.
+    source: Mapped[str | None] = mapped_column(String(16))
+    # {"kind": "quiz", "answers": {...}} or {"kind": "selfie", "sample": {...}}.
+    suggestion_input: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    axes: Mapped[dict[str, float] | None] = mapped_column(JSONB)
+    # The Season kept; null when two Seasons were offered and none chosen yet.
+    season: Mapped[str | None] = mapped_column(String(32))
+    # The two Seasons of a two-Season choice, as a JSON list.
+    candidates: Mapped[list[str] | None] = mapped_column(JSONB)
+    # Free-form data for later events (the gold-or-silver answer).
+    payload: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

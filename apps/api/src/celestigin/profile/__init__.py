@@ -6,11 +6,19 @@ from celestigin.profile.axes import (
     AxisPositions,
     NeedsSeasonChoice,
     SeasonSuggestion,
+    neighbor_across,
     rank_seasons,
     suggest_season,
 )
+from celestigin.profile.breakdown import CLOSE_CALL, NeighborSeason, SliderBreakdown, build_sliders
 from celestigin.profile.color_sample import ColorSample, Rgb, score_color_sample
 from celestigin.profile.effective import Profile, ProfileState, effective_profile
+from celestigin.profile.history import (
+    is_confirmed,
+    latest_suggestion_entry,
+    record_looks_right,
+    record_suggestion,
+)
 from celestigin.profile.quiz import (
     AnswerEffect,
     Contrast,
@@ -35,13 +43,20 @@ from celestigin.profile.season_table import (
     season_entry,
 )
 from celestigin.profile.store import (
+    ProfileNotFoundError,
     activate_suggestion,
     agree_to_selfie,
+    delete_profile,
     get_active_profile,
     has_selfie_consent,
+    list_profiles,
+    override_season,
+    set_nickname,
+    switch_profile,
 )
 
 __all__ = [
+    "CLOSE_CALL",
     "SEASON_TABLE",
     "TABLE_VERSION",
     "TIE_MARGIN",
@@ -55,8 +70,10 @@ __all__ = [
     "Depth",
     "Jewelry",
     "NeedsSeasonChoice",
+    "NeighborSeason",
     "PaletteColor",
     "Profile",
+    "ProfileNotFoundError",
     "ProfileState",
     "QuizAnswers",
     "QuizScore",
@@ -64,18 +81,30 @@ __all__ = [
     "Season",
     "SeasonEntry",
     "SeasonSuggestion",
+    "SliderBreakdown",
     "SliderReadings",
     "Source",
     "Sun",
     "Vein",
     "activate_suggestion",
     "agree_to_selfie",
+    "build_sliders",
+    "delete_profile",
     "effective_profile",
     "get_active_profile",
     "has_selfie_consent",
+    "is_confirmed",
+    "latest_suggestion_entry",
+    "list_profiles",
+    "neighbor_across",
+    "override_season",
     "rank_seasons",
+    "record_looks_right",
+    "record_suggestion",
     "score_color_sample",
     "score_quiz",
     "season_entry",
+    "set_nickname",
     "suggest_season",
+    "switch_profile",
 ]

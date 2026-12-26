@@ -2,6 +2,7 @@
 Sample only, and the API refuses to score one until the user has agreed."""
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict
@@ -16,6 +17,7 @@ from celestigin.profile import (
     activate_suggestion,
     agree_to_selfie,
     has_selfie_consent,
+    record_suggestion,
     score_color_sample,
     season_entry,
     suggest_season,
@@ -40,18 +42,40 @@ async def _require_consent(db: DbSession, user_id: uuid.UUID) -> None:
         raise HTTPException(status_code=403, detail="selfie consent required")
 
 
+def _input(sample: ColorSample) -> dict[str, Any]:
+    return {"kind": "selfie", "sample": sample.model_dump(mode="json")}
+
+
 async def _save(
-    db: DbSession, user_id: uuid.UUID, sample: ColorSample, season: Season, axes: AxisPositions
+    db: DbSession,
+    user_id: uuid.UUID,
+    sample: ColorSample,
+    season: Season,
+    axes: AxisPositions,
+    *,
+    event: str,
+    candidates: tuple[Season, Season] | None = None,
 ) -> Saved:
+    # The history entry and the profile change commit together (activate_suggestion commits).
+    await record_suggestion(
+        db,
+        user_id,
+        event=event,
+        source="selfie",
+        suggestion_input=_input(sample),
+        axes=axes,
+        season=season,
+        candidates=candidates,
+    )
     row = await activate_suggestion(
         db,
         user_id,
         season=season,
         found_by="selfie",
-        suggestion_input={"kind": "selfie", "sample": sample.model_dump(mode="json")},
+        suggestion_input=_input(sample),
         axes=axes,
     )
-    return Saved(profile=_profile_out(row))
+    return Saved(profile=await _profile_out(db, row))
 
 
 @router.get("/consent")
@@ -75,11 +99,20 @@ async def submit_color_sample(
     await _require_consent(db, user_id)
     result = suggest_season(score_color_sample(sample))
     if isinstance(result, NeedsSeasonChoice):
+        await record_suggestion(
+            db,
+            user_id,
+            source="selfie",
+            suggestion_input=_input(sample),
+            axes=result.axes,
+            candidates=result.candidates,
+        )
+        await db.commit()
         return NeedsChoice(
             candidates=[_season_name(season_entry(s)) for s in result.candidates],
             axes=result.axes,
         )
-    return await _save(db, user_id, sample, result.season, result.axes)
+    return await _save(db, user_id, sample, result.season, result.axes, event="suggestion")
 
 
 @router.post("/pick")
@@ -91,4 +124,13 @@ async def pick_selfie_candidate(pick: SelfiePick, user_id: CurrentUserId, db: Db
     allowed = result.candidates if isinstance(result, NeedsSeasonChoice) else (result.season,)
     if pick.season not in allowed:
         raise HTTPException(status_code=422, detail="season is not a candidate of this sample")
-    return await _save(db, user_id, pick.sample, pick.season, result.axes)
+    candidates = result.candidates if isinstance(result, NeedsSeasonChoice) else None
+    return await _save(
+        db,
+        user_id,
+        pick.sample,
+        pick.season,
+        result.axes,
+        event="pick" if candidates else "suggestion",
+        candidates=candidates,
+    )

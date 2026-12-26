@@ -100,6 +100,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/profiles/active/looks-right": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Looks Right
+         * @description Record that the Active Profile's Suggestion looks right (once). Returns the profile.
+         */
+        post: operations["looks_right_api_profiles_active_looks_right_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Profiles
+         * @description All of the user's Season Profiles, for the switcher.
+         */
+        get: operations["profiles_api_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profiles/{profile_id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate Profile
+         * @description Make a profile the Active Profile.
+         */
+        post: operations["activate_profile_api_profiles__profile_id__activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profiles/{profile_id}/override": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Override Profile
+         * @description Change a profile's Season. The response is the resulting Active Profile: the edited one, or
+         *     the user's existing profile for that Season (the edited one is then left untouched).
+         */
+        post: operations["override_profile_api_profiles__profile_id__override_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profiles/{profile_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Profile
+         * @description Delete a profile. The response is the Active Profile afterwards (null: back to the start).
+         */
+        delete: operations["remove_profile_api_profiles__profile_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Rename Profile
+         * @description Set or edit the optional nickname.
+         */
+        patch: operations["rename_profile_api_profiles__profile_id__patch"];
+        trace?: never;
+    };
     "/api/profiles/selfie/consent": {
         parameters: {
             query?: never;
@@ -172,6 +277,18 @@ export interface components {
             profile: components["schemas"]["ProfileOut"] | null;
         };
         /**
+         * AnswerEffect
+         * @description One answer that moved a slider, so the result page can list why.
+         */
+        AnswerEffect: {
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string;
+            /** Value */
+            value: number;
+        };
+        /**
          * AxisPositions
          * @description Where a person sits on each axis, -1..1.
          *
@@ -185,6 +302,23 @@ export interface components {
             value: number;
             /** Chroma */
             chroma: number;
+        };
+        /** Bilingual */
+        Bilingual: {
+            /** Vi */
+            vi: string;
+            /** En */
+            en: string;
+        };
+        /**
+         * Breakdown
+         * @description How the profile's Suggestion was reached; stored data only, so it never changes later.
+         */
+        Breakdown: {
+            /** Sliders */
+            sliders: components["schemas"]["SliderBreakdown"][];
+            /** Looks Right */
+            looks_right: boolean;
         };
         /**
          * ColorSample
@@ -253,6 +387,28 @@ export interface components {
             candidates: components["schemas"]["SeasonName"][];
             axes: components["schemas"]["AxisPositions"];
         };
+        /** NeighborSeason */
+        NeighborSeason: {
+            season: components["schemas"]["Season"];
+            /** Name En */
+            name_en: string;
+            /** Name Vi */
+            name_vi: string;
+        };
+        /** NicknameBody */
+        NicknameBody: {
+            /** Nickname */
+            nickname: string;
+        };
+        /** OverrideBody */
+        OverrideBody: {
+            season: components["schemas"]["Season"];
+        };
+        /** ProfileList */
+        ProfileList: {
+            /** Profiles */
+            profiles: components["schemas"]["ProfileOut"][];
+        };
         /** ProfileOut */
         ProfileOut: {
             /**
@@ -271,6 +427,11 @@ export interface components {
              */
             found_by: "quiz" | "selfie" | "override";
             suggested_season: components["schemas"]["Season"];
+            /**
+             * Suggested By
+             * @enum {string}
+             */
+            suggested_by: "quiz" | "selfie";
             /** Nickname */
             nickname: string | null;
             /** Is Active */
@@ -285,6 +446,7 @@ export interface components {
             palette: components["schemas"]["Swatch"][];
             /** Avoid */
             avoid: components["schemas"]["Swatch"][];
+            breakdown: components["schemas"]["Breakdown"];
         };
         /** QuizAnswers */
         QuizAnswers: {
@@ -339,6 +501,22 @@ export interface components {
         SelfiePick: {
             sample: components["schemas"]["ColorSample"];
             season: components["schemas"]["Season"];
+        };
+        /** SliderBreakdown */
+        SliderBreakdown: {
+            /**
+             * Axis
+             * @enum {string}
+             */
+            axis: "undertone" | "value" | "chroma";
+            /** Position */
+            position: number;
+            reading: components["schemas"]["Bilingual"];
+            /** Close Call */
+            close_call: boolean;
+            neighbor: components["schemas"]["NeighborSeason"] | null;
+            /** Effects */
+            effects: components["schemas"]["AnswerEffect"][];
         };
         /**
          * Sun
@@ -508,6 +686,208 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["QuizPick"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    looks_right_api_profiles_active_looks_right_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profiles_api_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_profile_api_profiles__profile_id__activate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_id: string;
+            };
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    override_profile_api_profiles__profile_id__override_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_id: string;
+            };
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverrideBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_profile_api_profiles__profile_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_id: string;
+            };
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveProfile"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_profile_api_profiles__profile_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_id: string;
+            };
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NicknameBody"];
             };
         };
         responses: {

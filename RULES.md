@@ -33,7 +33,7 @@ Read this before writing code on any side. Where tooling enforces a rule (ruff, 
 
 - Load models only through `init_chat_model` with ids from env (`CELES_MODEL`, `ENRICH_MODEL`), never in code. Ruff bans provider SDKs and `langchain_experimental` / `langchain_community`.
 - **Agent rules live in code**: budget caps, the avoid-color filter, pins and user exclusions run in the `enforce` node after the LLM returns. Never rely on the prompt for them.
-- No photo analysis and no LLM in the profile path: the season comes from deterministic quiz scoring or the user's pick.
+- No LLM in the profile path: the season comes from deterministic Quiz or Color Sample scoring, or the user's pick. Selfies are analyzed on the phone (ADR 0001); the API never receives a photo, only a Color Sample, and refuses one until the user has consented.
 
 ## Testing
 

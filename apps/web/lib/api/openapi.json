@@ -247,6 +247,364 @@
         }
       }
     },
+    "/api/profiles/active/looks-right": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Looks Right",
+        "description": "Record that the Active Profile's Suggestion looks right (once). Returns the profile.",
+        "operationId": "looks_right_api_profiles_active_looks_right_post",
+        "parameters": [
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Profiles",
+        "description": "All of the user's Season Profiles, for the switcher.",
+        "operationId": "profiles_api_profiles_get",
+        "parameters": [
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles/{profile_id}/activate": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Activate Profile",
+        "description": "Make a profile the Active Profile.",
+        "operationId": "activate_profile_api_profiles__profile_id__activate_post",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Profile Id"
+            }
+          },
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles/{profile_id}/override": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Override Profile",
+        "description": "Change a profile's Season. The response is the resulting Active Profile: the edited one, or\nthe user's existing profile for that Season (the edited one is then left untouched).",
+        "operationId": "override_profile_api_profiles__profile_id__override_post",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Profile Id"
+            }
+          },
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverrideBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles/{profile_id}": {
+      "patch": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Rename Profile",
+        "description": "Set or edit the optional nickname.",
+        "operationId": "rename_profile_api_profiles__profile_id__patch",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Profile Id"
+            }
+          },
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NicknameBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Remove Profile",
+        "description": "Delete a profile. The response is the Active Profile afterwards (null: back to the start).",
+        "operationId": "remove_profile_api_profiles__profile_id__delete",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Profile Id"
+            }
+          },
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActiveProfile"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/profiles/selfie/consent": {
       "get": {
         "tags": [
@@ -494,6 +852,30 @@
         ],
         "title": "ActiveProfile"
       },
+      "AnswerEffect": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "answer",
+          "value"
+        ],
+        "title": "AnswerEffect",
+        "description": "One answer that moved a slider, so the result page can list why."
+      },
       "AxisPositions": {
         "properties": {
           "undertone": {
@@ -523,6 +905,49 @@
         ],
         "title": "AxisPositions",
         "description": "Where a person sits on each axis, -1..1.\n\n``-1`` is the left end of the slider (cool, light, soft) and ``1`` the right end (warm, deep,\nbright), matching ``SliderReadings`` in the Season table."
+      },
+      "Bilingual": {
+        "properties": {
+          "vi": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Vi"
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "En"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "vi",
+          "en"
+        ],
+        "title": "Bilingual"
+      },
+      "Breakdown": {
+        "properties": {
+          "sliders": {
+            "items": {
+              "$ref": "#/components/schemas/SliderBreakdown"
+            },
+            "type": "array",
+            "title": "Sliders"
+          },
+          "looks_right": {
+            "type": "boolean",
+            "title": "Looks Right"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sliders",
+          "looks_right"
+        ],
+        "title": "Breakdown",
+        "description": "How the profile's Suggestion was reached; stored data only, so it never changes later."
       },
       "ColorSample": {
         "properties": {
@@ -668,6 +1093,70 @@
         "title": "NeedsChoice",
         "description": "Two Seasons are too close to call. Nothing is saved; send `QuizPick` to choose."
       },
+      "NeighborSeason": {
+        "properties": {
+          "season": {
+            "$ref": "#/components/schemas/Season"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "name_vi": {
+            "type": "string",
+            "title": "Name Vi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "season",
+          "name_en",
+          "name_vi"
+        ],
+        "title": "NeighborSeason"
+      },
+      "NicknameBody": {
+        "properties": {
+          "nickname": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Nickname"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nickname"
+        ],
+        "title": "NicknameBody"
+      },
+      "OverrideBody": {
+        "properties": {
+          "season": {
+            "$ref": "#/components/schemas/Season"
+          }
+        },
+        "type": "object",
+        "required": [
+          "season"
+        ],
+        "title": "OverrideBody"
+      },
+      "ProfileList": {
+        "properties": {
+          "profiles": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileOut"
+            },
+            "type": "array",
+            "title": "Profiles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profiles"
+        ],
+        "title": "ProfileList"
+      },
       "ProfileOut": {
         "properties": {
           "id": {
@@ -697,6 +1186,14 @@
           },
           "suggested_season": {
             "$ref": "#/components/schemas/Season"
+          },
+          "suggested_by": {
+            "type": "string",
+            "enum": [
+              "quiz",
+              "selfie"
+            ],
+            "title": "Suggested By"
           },
           "nickname": {
             "anyOf": [
@@ -734,6 +1231,9 @@
             },
             "type": "array",
             "title": "Avoid"
+          },
+          "breakdown": {
+            "$ref": "#/components/schemas/Breakdown"
           }
         },
         "type": "object",
@@ -744,12 +1244,14 @@
           "name_vi",
           "found_by",
           "suggested_season",
+          "suggested_by",
           "nickname",
           "is_active",
           "last_used_at",
           "axes",
           "palette",
-          "avoid"
+          "avoid",
+          "breakdown"
         ],
         "title": "ProfileOut"
       },
@@ -904,6 +1406,57 @@
           "season"
         ],
         "title": "SelfiePick"
+      },
+      "SliderBreakdown": {
+        "properties": {
+          "axis": {
+            "type": "string",
+            "enum": [
+              "undertone",
+              "value",
+              "chroma"
+            ],
+            "title": "Axis"
+          },
+          "position": {
+            "type": "number",
+            "title": "Position"
+          },
+          "reading": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "close_call": {
+            "type": "boolean",
+            "title": "Close Call"
+          },
+          "neighbor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NeighborSeason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerEffect"
+            },
+            "type": "array",
+            "title": "Effects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "axis",
+          "position",
+          "reading",
+          "close_call",
+          "neighbor",
+          "effects"
+        ],
+        "title": "SliderBreakdown"
       },
       "Sun": {
         "type": "string",

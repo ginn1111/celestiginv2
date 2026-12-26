@@ -156,3 +156,19 @@ def test_a_malformed_color_sample_is_rejected(api_client: TestClient, body: dict
     api_client.post("/api/profiles/selfie/consent")
 
     assert api_client.post("/api/profiles/selfie", json=body).status_code == 422
+
+
+def test_selfie_suggestions_are_appended_to_the_history(
+    api_client: TestClient, db_conn: psycopg.Connection
+) -> None:
+    api_client.post("/api/profiles/selfie/consent")
+    api_client.post("/api/profiles/selfie", json=_body(*TIE_SAMPLE))
+    api_client.post(
+        "/api/profiles/selfie/pick", json={"sample": _body(*TIE_SAMPLE), "season": "true_autumn"}
+    )
+
+    rows = db_conn.execute(
+        "SELECT event, source, season FROM suggestion_history ORDER BY seq"
+    ).fetchall()
+
+    assert rows == [("suggestion", "selfie", None), ("pick", "selfie", "true_autumn")]

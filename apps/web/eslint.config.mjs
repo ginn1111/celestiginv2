@@ -28,6 +28,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored MediaPipe runtime copied by scripts/copy-face-finder.mjs.
+    "public/face-finder/**",
     "playwright-report/**",
     "test-results/**",
     ".open-next/**",
