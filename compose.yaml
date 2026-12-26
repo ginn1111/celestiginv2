@@ -1,0 +1,82 @@
+# Development stack with hot reload (Compose Watch, Compose >= 2.22).
+#
+#   cp .env.example .env
+#   docker compose up --watch          # http://localhost:3000, API on :8000
+#   docker compose up -d postgres      # only Postgres, for host-side pytest
+#
+# Source edits sync into the containers: the API reloads (fastapi dev) and the
+# web app hot-reloads (next dev). Changing pyproject.toml/uv.lock or
+# package.json/pnpm-lock.yaml/pnpm-workspace.yaml rebuilds that image.
+# Without --watch the stack runs the code baked in at build time.
+
+name: celestigin-dev
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: celestigin
+      POSTGRES_PASSWORD: celestigin
+      POSTGRES_DB: celestigin
+    ports:
+      - ${POSTGRES_PORT:-5432}:5432
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U celestigin -d celestigin]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: ./apps/api
+      target: dev
+    image: celestigin-api:dev
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://celestigin:celestigin@postgres:5432/celestigin
+    ports:
+      - ${API_PORT:-8000}:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    develop:
+      watch:
+        - path: ./apps/api
+          target: /app
+          action: sync
+          ignore: [.venv/, pyproject.toml, uv.lock]
+        - path: ./apps/api/pyproject.toml
+          action: rebuild
+        - path: ./apps/api/uv.lock
+          action: rebuild
+
+  web:
+    build:
+      context: ./apps/web
+      target: dev
+    image: celestigin-web:dev
+    environment:
+      API_ORIGIN: http://api:8000
+    ports:
+      - ${WEB_PORT:-3000}:3000
+    depends_on:
+      - api
+    develop:
+      watch:
+        - path: ./apps/web
+          target: /app
+          action: sync
+          ignore: [node_modules/, .next/, .open-next/, .wrangler/, package.json, pnpm-lock.yaml, pnpm-workspace.yaml]
+        - path: ./apps/web/package.json
+          action: rebuild
+        - path: ./apps/web/pnpm-lock.yaml
+          action: rebuild
+        - path: ./apps/web/pnpm-workspace.yaml
+          action: rebuild
+
+volumes:
+  postgres-data:
