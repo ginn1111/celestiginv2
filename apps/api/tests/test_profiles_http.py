@@ -191,3 +191,105 @@ def test_the_database_allows_one_profile_per_season_and_one_active(
     db_conn.rollback()
     with pytest.raises(psycopg.errors.UniqueViolation):
         db_conn.execute(insert, (user_id[0], "deep_winter", "deep_winter", True))
+
+
+# --- Season Breakdown and the Suggestion history ---
+
+CLOSE_ANSWERS = ("green", "both", "burns_then_tans", "medium", "low")  # Value sits at 0
+
+
+def _history(db_conn: psycopg.Connection) -> list[tuple[Any, ...]]:
+    return db_conn.execute(
+        "SELECT event, source, season, candidates, ref_id FROM suggestion_history ORDER BY seq"
+    ).fetchall()
+
+
+def test_quiz_returns_the_breakdown_with_slider_positions_and_close_calls(
+    api_client: TestClient,
+) -> None:
+    body = api_client.post("/api/profiles/quiz", json=_body(CLOSE_ANSWERS)).json()
+
+    breakdown = body["profile"]["breakdown"]
+    sliders = {s["axis"]: s for s in breakdown["sliders"]}
+    assert set(sliders) == {"undertone", "value", "chroma"}
+    assert sliders["undertone"]["close_call"] is False
+    assert sliders["undertone"]["neighbor"] is None
+    assert sliders["value"]["position"] == 0
+    assert sliders["value"]["close_call"] is True
+    assert sliders["value"]["neighbor"]["season"] in {s.value for s in Season}
+    assert sliders["value"]["neighbor"]["name_en"]
+    assert sliders["value"]["reading"]["en"]
+    assert [e["question"] for e in sliders["undertone"]["effects"]] == ["vein"]
+    assert breakdown["looks_right"] is False
+
+
+def test_each_suggestion_appends_a_history_entry(
+    api_client: TestClient, db_conn: psycopg.Connection
+) -> None:
+    api_client.post("/api/profiles/quiz", json=_body(PINNED[Season.SOFT_AUTUMN]))
+    api_client.post("/api/profiles/quiz", json=_body(PINNED[Season.TRUE_WINTER]))
+
+    assert _history(db_conn) == [
+        ("suggestion", "quiz", "soft_autumn", None, None),
+        ("suggestion", "quiz", "true_winter", None, None),
+    ]
+
+
+def test_a_tie_and_its_pick_are_two_entries_and_the_pick_is_not_an_override(
+    api_client: TestClient, db_conn: psycopg.Connection
+) -> None:
+    answers, (first, second) = next(iter(TIES.items()))
+
+    api_client.post("/api/profiles/quiz", json=_body(answers))
+    picked = api_client.post(
+        "/api/profiles/quiz/pick", json={"answers": _body(answers), "season": second}
+    ).json()
+
+    assert _history(db_conn) == [
+        ("suggestion", "quiz", None, [first, second], None),
+        ("pick", "quiz", second, [first, second], None),
+    ]
+    assert picked["profile"]["found_by"] == "quiz"
+
+
+def test_looks_right_appends_a_confirmation_once_and_leaves_earlier_entries_alone(
+    api_client: TestClient, db_conn: psycopg.Connection
+) -> None:
+    api_client.post("/api/profiles/quiz", json=_body(PINNED[Season.SOFT_AUTUMN]))
+    before = db_conn.execute("SELECT * FROM suggestion_history").fetchall()
+
+    first = api_client.post("/api/profiles/active/looks-right")
+    again = api_client.post("/api/profiles/active/looks-right")
+
+    assert first.status_code == again.status_code == 200
+    assert first.json()["profile"]["breakdown"]["looks_right"] is True
+    rows = _history(db_conn)
+    assert [r[0] for r in rows] == ["suggestion", "looks_right"]
+    entry_id = db_conn.execute("SELECT id FROM suggestion_history WHERE event='suggestion'")
+    assert rows[1][4] == entry_id.fetchone()[0]  # pyright: ignore[reportOptionalSubscript]
+    assert db_conn.execute("SELECT * FROM suggestion_history").fetchall()[:1] == before
+    assert api_client.get("/api/profiles/active").json()["profile"]["breakdown"]["looks_right"]
+
+
+def test_a_saved_profile_shows_its_stored_breakdown_later(api_client: TestClient) -> None:
+    saved = api_client.post("/api/profiles/quiz", json=_body(CLOSE_ANSWERS)).json()["profile"]
+
+    later = api_client.get("/api/profiles/active").json()["profile"]
+
+    assert later["breakdown"] == saved["breakdown"]
+
+
+def test_looks_right_without_a_profile_is_a_404(api_client: TestClient) -> None:
+    assert api_client.post("/api/profiles/active/looks-right").status_code == 404
+
+
+def test_history_rows_cannot_be_updated(
+    api_client: TestClient, db_conn: psycopg.Connection
+) -> None:
+    api_client.post("/api/profiles/quiz", json=_body(PINNED[Season.SOFT_AUTUMN]))
+
+    with pytest.raises(psycopg.errors.RaiseException, match="append-only"):
+        db_conn.execute("UPDATE suggestion_history SET season = 'true_winter'")
+    db_conn.rollback()
+
+    assert _history(db_conn)[0][2] == "soft_autumn"

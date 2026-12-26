@@ -247,6 +247,56 @@
         }
       }
     },
+    "/api/profiles/active/looks-right": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Looks Right",
+        "description": "Record that the Active Profile's Suggestion looks right (once). Returns the profile.",
+        "operationId": "looks_right_api_profiles_active_looks_right_post",
+        "parameters": [
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/profiles": {
       "get": {
         "tags": [
@@ -577,6 +627,30 @@
         ],
         "title": "ActiveProfile"
       },
+      "AnswerEffect": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "answer",
+          "value"
+        ],
+        "title": "AnswerEffect",
+        "description": "One answer that moved a slider, so the result page can list why."
+      },
       "AxisPositions": {
         "properties": {
           "undertone": {
@@ -606,6 +680,49 @@
         ],
         "title": "AxisPositions",
         "description": "Where a person sits on each axis, -1..1.\n\n``-1`` is the left end of the slider (cool, light, soft) and ``1`` the right end (warm, deep,\nbright), matching ``SliderReadings`` in the Season table."
+      },
+      "Bilingual": {
+        "properties": {
+          "vi": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Vi"
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "En"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "vi",
+          "en"
+        ],
+        "title": "Bilingual"
+      },
+      "Breakdown": {
+        "properties": {
+          "sliders": {
+            "items": {
+              "$ref": "#/components/schemas/SliderBreakdown"
+            },
+            "type": "array",
+            "title": "Sliders"
+          },
+          "looks_right": {
+            "type": "boolean",
+            "title": "Looks Right"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sliders",
+          "looks_right"
+        ],
+        "title": "Breakdown",
+        "description": "How the profile's Suggestion was reached; stored data only, so it never changes later."
       },
       "Contrast": {
         "type": "string",
@@ -703,6 +820,28 @@
         ],
         "title": "NeedsChoice",
         "description": "Two Seasons are too close to call. Nothing is saved; send `QuizPick` to choose."
+      },
+      "NeighborSeason": {
+        "properties": {
+          "season": {
+            "$ref": "#/components/schemas/Season"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "name_vi": {
+            "type": "string",
+            "title": "Name Vi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "season",
+          "name_en",
+          "name_vi"
+        ],
+        "title": "NeighborSeason"
       },
       "NicknameBody": {
         "properties": {
@@ -820,6 +959,9 @@
             },
             "type": "array",
             "title": "Avoid"
+          },
+          "breakdown": {
+            "$ref": "#/components/schemas/Breakdown"
           }
         },
         "type": "object",
@@ -836,7 +978,8 @@
           "last_used_at",
           "axes",
           "palette",
-          "avoid"
+          "avoid",
+          "breakdown"
         ],
         "title": "ProfileOut"
       },
@@ -943,6 +1086,57 @@
           "name_vi"
         ],
         "title": "SeasonName"
+      },
+      "SliderBreakdown": {
+        "properties": {
+          "axis": {
+            "type": "string",
+            "enum": [
+              "undertone",
+              "value",
+              "chroma"
+            ],
+            "title": "Axis"
+          },
+          "position": {
+            "type": "number",
+            "title": "Position"
+          },
+          "reading": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "close_call": {
+            "type": "boolean",
+            "title": "Close Call"
+          },
+          "neighbor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NeighborSeason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerEffect"
+            },
+            "type": "array",
+            "title": "Effects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "axis",
+          "position",
+          "reading",
+          "close_call",
+          "neighbor",
+          "effects"
+        ],
+        "title": "SliderBreakdown"
       },
       "Sun": {
         "type": "string",
