@@ -45,7 +45,7 @@ scripts/deploy.sh [all|api|web]       # Render deploy hook, then OpenNext build 
 - `next.config.ts` rewrites `/api/*` to `API_ORIGIN` when it is set. Rewrites are fixed at build time, so every production build passes `API_ORIGIN`.
 - When Alembic and Procrastinate land, add a `migrate` one-shot and a `worker` service to both compose files, a migrate step to `scripts/deploy.sh`, and `.github/workflows/ingest.yml`.
 
-Other commands. `uv sync`, `uv run fastapi dev` and every `pnpm` script except `gen:api` exist; the rest are planned:
+Other commands. `uv sync`, `uv run fastapi dev` and every `pnpm` script exist; the rest are planned:
 
 ```bash
 # apps/api
@@ -62,7 +62,7 @@ pnpm dev                              # next dev
 pnpm build
 pnpm lint
 pnpm typecheck                        # tsc --noEmit
-pnpm gen:api                          # openapi-typescript from the API schema
+pnpm gen:api                          # dump the schema via `uv run` (no server needed), then openapi-typescript
 pnpm test:e2e                         # playwright test
 ```
 
@@ -70,6 +70,7 @@ Secrets go in `.env` files that git ignores: `DATABASE_URL`, `CELES_MODEL`, `ENR
 
 ## Runtime/Tooling Preferences
 
+- Web i18n: Vietnamese default, English switch, strings in `apps/web/lib/i18n/messages.ts`; the choice sits in `localStorage` and applies after hydration, so pages stay prerendered. `pnpm gen:api` writes `lib/api/openapi.json` and `lib/api/schema.d.ts` (both committed; rerun after any API route or model change). Playwright reads its port from `E2E_PORT` (default 3100).
 - Python ≥ 3.12 with **uv**. Node ≥ 20 LTS with **pnpm**. Do not commit other lockfiles.
 - The Workers free plan allows 10 ms CPU per request, so keep SSR thin and prerender static pages.
 - Season palettes live in one data table in code. Compare colors with CIEDE2000 in CIELAB through a maintained color library (e.g. `coloraide`). Do not compare raw RGB hex or hand-roll ΔE math.
