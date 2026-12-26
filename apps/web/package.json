@@ -9,11 +9,13 @@
     "lint": "eslint --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "gen:api": "scripts/gen-api.sh",
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test"
   },
   "dependencies": {
     "next": "16.5.3",
+    "openapi-fetch": "^0.17.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -27,6 +29,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "eslint-plugin-security": "^4.2.1",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5",

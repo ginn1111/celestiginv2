@@ -32,15 +32,17 @@ GitHub Actions cron ─► sync catalog from AccessTrade (TikTok Shop) + drain P
 
 | Module | Interface | Hides | Status |
 |---|---|---|---|
-| `http/` | FastAPI app and routers | Routing, request and response models | exists (`GET /api/health`) |
+| `http/` | FastAPI app (`create_app`) and routers; `http/deps.py` holds `DbSession` and `CurrentUserId` | Routing, request and response models, cookie handling | exists (`GET /api/health`, `GET /api/me`) |
 | `celes/` | `stream_turn(session, message, deps) -> AsyncIterator[CelesEvent]` | Graph, prompt, tools, checkpointing | package exists, empty |
 | `profile/` | `effective_profile(state) -> Profile \| NeedsSeasonChoice` | Quiz scoring, tie detection between the top two seasons, override precedence, palette and style table merge | planned |
 | `constraints/` | `enforce(candidates, constraints) -> Enforced(kept, dropped[reason])` | Money math, exact-limit checks, mixed-currency rejection, total/per-item/per-store caps, pins, exclusions, avoid-color filter | planned |
 | `catalog/` | `search(query, profile, constraints)`, `get(id)` | SQL, tag and palette scoring, price pre-filter, inventory | planned |
 | `sync/` | `sync_catalog(network, db, limits) -> SyncReport`, `enrich(product_id, model)` | Paging, normalisation, dedupe, shop allowlist, upsert, stale marking, vision tagging | planned |
 | `affiliate/` | port `AffiliateNetwork{iter_feed, create_link}`, `resolve_link(product_id)` | AccessTrade auth, paging and schema; lazy link creation and cache; `sub_1..4` tracking | planned |
-| `stylists/`, `videos/`, `sessions/` | Small modules backed by Postgres | `videos` holds the oEmbed fetch and cache; stylists carry a list of seasons | planned |
-| `jobs/`, `db/` | Wiring | Procrastinate tasks; SQLAlchemy models and Alembic migrations | planned |
+| `sessions/` | `resolve_user(db, token) -> Resolved(user_id, new_token)` | Token hashing, new anonymous user on a missing, unknown or tampered token | exists |
+| `stylists/`, `videos/` | Small modules backed by Postgres | `videos` holds the oEmbed fetch and cache; stylists carry a list of seasons | planned |
+| `db/` | `make_engine(url)`, `models.Base`; migrations in `apps/api/migrations/` | Driver choice (psycopg 3, prepared statements off for the pooler), tables | exists (`users`, `sessions`) |
+| `jobs/` | Wiring | Procrastinate tasks | planned |
 
 ### Seams
 
@@ -64,7 +66,7 @@ Ports exist only where something varies. Catalog and stylists query our own Post
 | `.github/workflows/ci.yml` | One job per lane | exists |
 | `.github/workflows/ingest.yml` | Daily catalog sync and queue drain | planned |
 | `.githooks/pre-commit` | gitleaks on the staged diff, lint and audit per touched app | exists |
-| `compose.yaml`, `compose.prod.yaml` | Dev stack with Compose Watch; production builds locally | exists |
+| `compose.yaml`, `compose.prod.yaml` | Dev stack with Compose Watch; production builds locally; both have a `migrate` one-shot | exists |
 | `render.yaml`, `scripts/deploy.sh` | Render Blueprint; manual deploy of API and Worker | exists |
 | `data/` | Seed stylists and the shop allowlist | planned |
 | `docs/plans/` | Design documents | exists |
@@ -74,8 +76,9 @@ Ports exist only where something varies. Catalog and stylists query our own Post
 | Path | Purpose | Status |
 |---|---|---|
 | `app/` | Routes: `/` (quiz and season reveal) exists as a shell; `/celes`, `/boards`, `/admin/videos` planned | partial |
-| `components/` | UI components; `components/ui/` holds primitives | exists (`HealthPing`) |
-| `lib/api/` | Generated `openapi-fetch` client; the only way to reach the backend once `pnpm gen:api` exists | planned |
+| `components/` | UI components; `components/ui/` holds primitives | exists (`HealthPing`, `LanguageSwitch`) |
+| `lib/api/` | Generated `openapi-fetch` client (`client.ts`, committed `openapi.json` and `schema.d.ts` from `pnpm gen:api`); the only way to reach the backend | exists |
+| `lib/i18n/` | Message tables (Vietnamese default, English) and `useT` / `useLanguage` hooks; Season names stay English (ADR 0002) | exists |
 | `tests/e2e/` | Playwright tests, run against a production build | exists |
 | `next.config.ts`, `open-next.config.ts`, `wrangler.jsonc` | Rewrite to `API_ORIGIN`; OpenNext and Worker config | exists |
 
@@ -84,6 +87,7 @@ Ports exist only where something varies. Catalog and stylists query our own Post
 | Path | Purpose | Status |
 |---|---|---|
 | `src/celestigin/` | Backend modules (see above) | partial |
-| `tests/` | pytest; one test file per module interface | exists |
+| `migrations/`, `alembic.ini` | Alembic migrations, hand-written; `env.py` reads `DATABASE_URL` | exists |
+| `tests/` | pytest; one test file per module interface; `conftest.py` has the Postgres fixtures | exists |
 | `tests/celes/` | Agent tests; run by `make verify-agent` | exists |
 | `Dockerfile` | `dev` stage for Compose; `prod` (last) stage for Render | exists |

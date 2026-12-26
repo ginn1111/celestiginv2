@@ -16,7 +16,8 @@ Read this before writing code on any side. Where tooling enforces a rule (ruff, 
 
 - TypeScript strict, ESM, Prettier. Files are `kebab-case.ts`, components `PascalCase.tsx`.
 - No DB access, no domain logic, no server actions with logic. Server components and route handlers only forward the session cookie to FastAPI.
-- Reach the backend only through same-origin `/api/*`. Once `pnpm gen:api` exists, use the generated client in `lib/api/` and never hand-write API types.
+- Reach the backend only through same-origin `/api/*`. Use the generated client in `lib/api/` (regenerate with `pnpm gen:api`) and never hand-write API types.
+- Every user-facing string goes through `useT()` with a key in both languages of `lib/i18n/messages.ts`. Season names stay English (ADR 0002).
 - The Workers free plan allows 10 ms CPU per request: keep SSR thin and prerender static pages.
 - eslint `security`, `react/no-danger` and `react/jsx-no-target-blank` are errors. To suppress one, disable it on that line and give the reason.
 
@@ -36,7 +37,7 @@ Read this before writing code on any side. Where tooling enforces a rule (ruff, 
 
 ## Testing
 
-pytest runs with `--disable-socket`: no test reaches an LLM, AccessTrade or oEmbed. A test that needs Postgres opts in with `@pytest.mark.allow_hosts`.
+pytest runs with `--disable-socket`: no test reaches an LLM, AccessTrade or oEmbed. A test that needs Postgres opts in with `@pytest.mark.allow_hosts` and uses the fixtures in `tests/conftest.py` (`database_url`, `db_conn`, `api_client`).
 
 Required cases:
 
