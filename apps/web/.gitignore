@@ -49,3 +49,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Self-hosted face finder runtime (scripts/copy-face-finder.mjs)
+/public/face-finder/vision_wasm_internal.*

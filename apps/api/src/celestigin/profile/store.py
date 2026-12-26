@@ -5,9 +5,10 @@ from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import delete, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from celestigin.db.models import SeasonProfile, User
+from celestigin.db.models import SeasonProfile, SelfieConsent, User
 from celestigin.profile.axes import AxisPositions
 from celestigin.profile.season_table import Season
 
@@ -194,3 +195,14 @@ async def activate_suggestion(
         profile.last_used_at = now
     await db.commit()
     return profile
+
+
+async def has_selfie_consent(db: AsyncSession, user_id: uuid.UUID) -> bool:
+    result = await db.execute(select(SelfieConsent.user_id).where(SelfieConsent.user_id == user_id))
+    return result.scalar_one_or_none() is not None
+
+
+async def agree_to_selfie(db: AsyncSession, user_id: uuid.UUID) -> None:
+    """Record the one-time Selfie Check consent. Idempotent. Commits."""
+    await db.execute(insert(SelfieConsent).values(user_id=user_id).on_conflict_do_nothing())
+    await db.commit()

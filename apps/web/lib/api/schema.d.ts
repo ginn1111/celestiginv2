@@ -205,6 +205,69 @@ export interface paths {
         patch: operations["rename_profile_api_profiles__profile_id__patch"];
         trace?: never;
     };
+    "/api/profiles/selfie/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Consent */
+        get: operations["get_consent_api_profiles_selfie_consent_get"];
+        put?: never;
+        /**
+         * Give Consent
+         * @description Record that the user agreed to the Selfie Check. Idempotent.
+         */
+        post: operations["give_consent_api_profiles_selfie_consent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profiles/selfie": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Color Sample
+         * @description Score a Color Sample. One clear Season is saved at once and becomes the Active Profile;
+         *     two within the tie margin are returned unsaved. 403 until the user has consented.
+         */
+        post: operations["submit_color_sample_api_profiles_selfie_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profiles/selfie/pick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pick Selfie Candidate
+         * @description Save one of the two tied Seasons. The sample is scored again, so only a candidate of that
+         *     Suggestion (or its single clear Season) is accepted.
+         */
+        post: operations["pick_selfie_candidate_api_profiles_selfie_pick_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -256,6 +319,20 @@ export interface components {
             sliders: components["schemas"]["SliderBreakdown"][];
             /** Looks Right */
             looks_right: boolean;
+        };
+        /**
+         * ColorSample
+         * @description What leaves the phone: skin, and hair and eyes when the face finder found them.
+         */
+        ColorSample: {
+            skin: components["schemas"]["Rgb"];
+            hair?: components["schemas"]["Rgb"] | null;
+            eyes?: components["schemas"]["Rgb"] | null;
+        };
+        /** Consent */
+        Consent: {
+            /** Agreed */
+            agreed: boolean;
         };
         /**
          * Contrast
@@ -384,6 +461,18 @@ export interface components {
             answers: components["schemas"]["QuizAnswers"];
             season: components["schemas"]["Season"];
         };
+        /**
+         * Rgb
+         * @description An sRGB color, 0-255 per channel.
+         */
+        Rgb: {
+            /** R */
+            r: number;
+            /** G */
+            g: number;
+            /** B */
+            b: number;
+        };
         /** Saved */
         Saved: {
             /**
@@ -407,6 +496,11 @@ export interface components {
             name_en: string;
             /** Name Vi */
             name_vi: string;
+        };
+        /** SelfiePick */
+        SelfiePick: {
+            sample: components["schemas"]["ColorSample"];
+            season: components["schemas"]["Season"];
         };
         /** SliderBreakdown */
         SliderBreakdown: {
@@ -794,6 +888,138 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["NicknameBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_consent_api_profiles_selfie_consent_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Consent"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    give_consent_api_profiles_selfie_consent_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Consent"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_color_sample_api_profiles_selfie_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ColorSample"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"] | components["schemas"]["NeedsChoice"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pick_selfie_candidate_api_profiles_selfie_pick_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                celestigin_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelfiePick"];
             };
         };
         responses: {

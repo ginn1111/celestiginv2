@@ -85,6 +85,17 @@ class SeasonProfile(Base):
     )
 
 
+class SelfieConsent(Base):
+    """The user agreed to the Selfie Check: only a Color Sample is saved, never the photo."""
+
+    __tablename__ = "selfie_consents"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    agreed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class SuggestionHistory(Base):
     """Append-only log of what the app suggested and what the user did with it. Rows are inserted
     and never updated (a trigger enforces it); see `profile.history` for the events."""

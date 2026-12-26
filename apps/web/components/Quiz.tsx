@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -14,6 +14,8 @@ export function Quiz() {
   const t = useT();
   const language = useLanguage();
   const router = useRouter();
+  const selfieUnavailable =
+    useSearchParams().get("reason") === "selfie_unavailable";
   const [answers, setAnswers] = useState<Partial<QuizAnswers>>({});
   const [candidates, setCandidates] = useState<Candidate[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -79,6 +81,7 @@ export function Quiz() {
       }}
     >
       <h1>{t("quiz.title")}</h1>
+      {selfieUnavailable && <p role="note">{t("selfie.unavailable")}</p>}
       {QUIZ_QUESTIONS.map((q) => (
         <fieldset key={q.id}>
           <legend>{t(q.question)}</legend>

@@ -35,8 +35,8 @@ export function HomeContent() {
       {ready && (
         <section>
           <h2>{t("start.title")}</h2>
-          <button type="button" disabled>
-            {t("start.selfie")} ({t("start.selfieSoon")})
+          <button type="button" onClick={() => router.push("/selfie")}>
+            {t("start.selfie")}
           </button>
           <Link href="/quiz">{t("start.quiz")}</Link>
         </section>

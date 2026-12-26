@@ -6,9 +6,7 @@ import {
   takeQuiz,
 } from "./helpers";
 
-test("the start screen offers the Quiz and a disabled selfie", async ({
-  page,
-}) => {
+test("the start screen offers the Quiz and the selfie", async ({ page }) => {
   await page.goto("/");
 
   await expect(
@@ -16,7 +14,7 @@ test("the start screen offers the Quiz and a disabled selfie", async ({
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: /Dùng ảnh selfie/ }),
-  ).toBeDisabled();
+  ).toBeEnabled();
 });
 
 test("quiz to result, and the same Season shows after a reload", async ({
