@@ -9,6 +9,7 @@ from celestigin.profile.axes import (
     rank_seasons,
     suggest_season,
 )
+from celestigin.profile.color_sample import ColorSample, Rgb, score_color_sample
 from celestigin.profile.effective import Profile, ProfileState, effective_profile
 from celestigin.profile.quiz import (
     AnswerEffect,
@@ -33,7 +34,12 @@ from celestigin.profile.season_table import (
     Source,
     season_entry,
 )
-from celestigin.profile.store import activate_suggestion, get_active_profile
+from celestigin.profile.store import (
+    activate_suggestion,
+    agree_to_selfie,
+    get_active_profile,
+    has_selfie_consent,
+)
 
 __all__ = [
     "SEASON_TABLE",
@@ -44,6 +50,7 @@ __all__ = [
     "AxisPositions",
     "AxisReading",
     "Bilingual",
+    "ColorSample",
     "Contrast",
     "Depth",
     "Jewelry",
@@ -53,6 +60,7 @@ __all__ = [
     "ProfileState",
     "QuizAnswers",
     "QuizScore",
+    "Rgb",
     "Season",
     "SeasonEntry",
     "SeasonSuggestion",
@@ -61,9 +69,12 @@ __all__ = [
     "Sun",
     "Vein",
     "activate_suggestion",
+    "agree_to_selfie",
     "effective_profile",
     "get_active_profile",
+    "has_selfie_consent",
     "rank_seasons",
+    "score_color_sample",
     "score_quiz",
     "season_entry",
     "suggest_season",

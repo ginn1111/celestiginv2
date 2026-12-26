@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/copy-face-finder.mjs && next dev",
+    "build": "node scripts/copy-face-finder.mjs && next build",
     "start": "next start",
     "lint": "eslint --max-warnings=0",
     "format": "prettier --write .",
@@ -14,6 +14,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0",
     "next": "16.5.3",
     "openapi-fetch": "^0.17.0",
     "react": "19.3.1",

@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from celestigin.db.engine import make_engine
 from celestigin.http.deps import CurrentUserId
 from celestigin.http.profiles import router as profiles_router
+from celestigin.http.selfie import router as selfie_router
 
 
 class Health(BaseModel):
@@ -45,6 +46,7 @@ def create_app(database_url: str | None = None, *, secure_cookies: bool | None =
         return Me(user_id=user_id)
 
     app.include_router(profiles_router)
+    app.include_router(selfie_router)
 
     return app
 

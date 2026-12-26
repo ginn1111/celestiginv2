@@ -81,3 +81,14 @@ class SeasonProfile(Base):
     last_used_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class SelfieConsent(Base):
+    """The user agreed to the Selfie Check: only a Color Sample is saved, never the photo."""
+
+    __tablename__ = "selfie_consents"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    agreed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

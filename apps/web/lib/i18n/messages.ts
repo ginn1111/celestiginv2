@@ -9,8 +9,32 @@ export const messages = {
     "home.tagline": "Gợi ý trang phục hợp với mùa màu cá nhân của bạn",
     "start.title": "Tìm mùa màu cá nhân của bạn",
     "start.selfie": "Dùng ảnh selfie",
-    "start.selfieSoon": "Sắp có",
     "start.quiz": "Trả lời 5 câu hỏi thay thế",
+    "selfie.title": "Tìm mùa màu từ ảnh selfie",
+    "selfie.consent":
+      "Chúng tôi chỉ lưu 3 chấm màu từ ảnh của bạn, không bao giờ lưu ảnh.",
+    "selfie.consentAgree": "Đồng ý và tiếp tục",
+    "selfie.tipsTitle": "Mẹo chụp ảnh",
+    "selfie.tipDaylight": "Chụp dưới ánh sáng ban ngày, không dùng đèn flash.",
+    "selfie.tipNoFilter": "Tắt mọi bộ lọc làm đẹp.",
+    "selfie.tipBareFace": "Để mặt mộc, vén tóc khỏi trán và nhìn thẳng.",
+    "selfie.takePhoto": "Chụp ảnh",
+    "selfie.upload": "Chọn ảnh từ thư viện",
+    "selfie.analyzing": "Đang phân tích ảnh ngay trên điện thoại…",
+    "selfie.retake": "Chụp lại",
+    "selfie.reject.too_dark":
+      "Ảnh quá tối. Hãy ra chỗ có ánh sáng ban ngày rồi chụp lại.",
+    "selfie.reject.color_cast":
+      "Ảnh bị ám màu. Hãy chụp ở nơi có ánh sáng trắng tự nhiên, tránh đèn vàng hoặc đèn màu.",
+    "selfie.reject.no_face":
+      "Không thấy khuôn mặt. Hãy nhìn thẳng vào camera và để cả mặt trong khung hình.",
+    "selfie.reject.several_faces":
+      "Có nhiều hơn một khuôn mặt. Hãy chụp một mình.",
+    "selfie.reject.too_far": "Khuôn mặt hơi nhỏ. Hãy đưa camera lại gần hơn.",
+    "selfie.reject.filter":
+      "Ảnh có vẻ đã qua bộ lọc làm đẹp. Hãy tắt bộ lọc và chụp lại.",
+    "selfie.unavailable":
+      "Điện thoại này chưa hỗ trợ phân tích ảnh, nên bạn hãy trả lời 5 câu hỏi nhé.",
     "common.loading": "Đang tải…",
     "common.error": "Có lỗi xảy ra. Vui lòng thử lại.",
     "quiz.title": "5 câu hỏi để tìm mùa màu của bạn",
@@ -52,8 +76,34 @@ export const messages = {
     "home.tagline": "Outfit ideas for your personal color season",
     "start.title": "Find your personal color season",
     "start.selfie": "Use a selfie",
-    "start.selfieSoon": "Coming soon",
     "start.quiz": "Answer 5 questions instead",
+    "selfie.title": "Find your season from a selfie",
+    "selfie.consent":
+      "We only save 3 color dots from your photo, never the photo itself.",
+    "selfie.consentAgree": "Agree and continue",
+    "selfie.tipsTitle": "Photo tips",
+    "selfie.tipDaylight": "Shoot in daylight, without flash.",
+    "selfie.tipNoFilter": "Turn off every beauty filter.",
+    "selfie.tipBareFace":
+      "Go bare-faced, push hair off your forehead and look straight ahead.",
+    "selfie.takePhoto": "Take a photo",
+    "selfie.upload": "Choose from gallery",
+    "selfie.analyzing": "Analyzing the photo on your phone…",
+    "selfie.retake": "Retake",
+    "selfie.reject.too_dark":
+      "The photo is too dark. Move into daylight and retake it.",
+    "selfie.reject.color_cast":
+      "The photo has a color cast. Retake it in natural white light, away from yellow or colored lamps.",
+    "selfie.reject.no_face":
+      "No face found. Look straight at the camera and keep your whole face in frame.",
+    "selfie.reject.several_faces":
+      "More than one face is in the photo. Retake it on your own.",
+    "selfie.reject.too_far":
+      "Your face is a bit small. Hold the camera closer.",
+    "selfie.reject.filter":
+      "The photo looks like it has a beauty filter. Turn it off and retake it.",
+    "selfie.unavailable":
+      "This phone can't analyze photos, so answer the 5 questions instead.",
     "common.loading": "Loading…",
     "common.error": "Something went wrong. Please try again.",
     "quiz.title": "5 questions to find your color season",

@@ -246,6 +246,231 @@
           }
         }
       }
+    },
+    "/api/profiles/selfie/consent": {
+      "get": {
+        "tags": [
+          "selfie"
+        ],
+        "summary": "Get Consent",
+        "operationId": "get_consent_api_profiles_selfie_consent_get",
+        "parameters": [
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consent"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "selfie"
+        ],
+        "summary": "Give Consent",
+        "description": "Record that the user agreed to the Selfie Check. Idempotent.",
+        "operationId": "give_consent_api_profiles_selfie_consent_post",
+        "parameters": [
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consent"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles/selfie": {
+      "post": {
+        "tags": [
+          "selfie"
+        ],
+        "summary": "Submit Color Sample",
+        "description": "Score a Color Sample. One clear Season is saved at once and becomes the Active Profile;\ntwo within the tie margin are returned unsaved. 403 until the user has consented.",
+        "operationId": "submit_color_sample_api_profiles_selfie_post",
+        "parameters": [
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ColorSample"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Saved"
+                    },
+                    {
+                      "$ref": "#/components/schemas/NeedsChoice"
+                    }
+                  ],
+                  "title": "Response Submit Color Sample Api Profiles Selfie Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles/selfie/pick": {
+      "post": {
+        "tags": [
+          "selfie"
+        ],
+        "summary": "Pick Selfie Candidate",
+        "description": "Save one of the two tied Seasons. The sample is scored again, so only a candidate of that\nSuggestion (or its single clear Season) is accepted.",
+        "operationId": "pick_selfie_candidate_api_profiles_selfie_pick_post",
+        "parameters": [
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfiePick"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -298,6 +523,53 @@
         ],
         "title": "AxisPositions",
         "description": "Where a person sits on each axis, -1..1.\n\n``-1`` is the left end of the slider (cool, light, soft) and ``1`` the right end (warm, deep,\nbright), matching ``SliderReadings`` in the Season table."
+      },
+      "ColorSample": {
+        "properties": {
+          "skin": {
+            "$ref": "#/components/schemas/Rgb"
+          },
+          "hair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rgb"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eyes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rgb"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "skin"
+        ],
+        "title": "ColorSample",
+        "description": "What leaves the phone: skin, and hair and eyes when the face finder found them."
+      },
+      "Consent": {
+        "properties": {
+          "agreed": {
+            "type": "boolean",
+            "title": "Agreed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "agreed"
+        ],
+        "title": "Consent"
       },
       "Contrast": {
         "type": "string",
@@ -526,6 +798,37 @@
         ],
         "title": "QuizPick"
       },
+      "Rgb": {
+        "properties": {
+          "r": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 0.0,
+            "title": "R"
+          },
+          "g": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 0.0,
+            "title": "G"
+          },
+          "b": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 0.0,
+            "title": "B"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "r",
+          "g",
+          "b"
+        ],
+        "title": "Rgb",
+        "description": "An sRGB color, 0-255 per channel."
+      },
       "Saved": {
         "properties": {
           "status": {
@@ -584,6 +887,23 @@
           "name_vi"
         ],
         "title": "SeasonName"
+      },
+      "SelfiePick": {
+        "properties": {
+          "sample": {
+            "$ref": "#/components/schemas/ColorSample"
+          },
+          "season": {
+            "$ref": "#/components/schemas/Season"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sample",
+          "season"
+        ],
+        "title": "SelfiePick"
       },
       "Sun": {
         "type": "string",
