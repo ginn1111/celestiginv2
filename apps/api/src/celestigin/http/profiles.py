@@ -2,16 +2,17 @@
 
 import uuid
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
 
 from celestigin.db.models import SeasonProfile
 from celestigin.http.deps import CurrentUserId, DbSession
 from celestigin.profile import (
     AxisPositions,
     NeedsSeasonChoice,
+    ProfileNotFoundError,
     ProfileState,
     QuizAnswers,
     Season,
@@ -19,13 +20,18 @@ from celestigin.profile import (
     SliderBreakdown,
     activate_suggestion,
     build_sliders,
+    delete_profile,
     effective_profile,
     get_active_profile,
     is_confirmed,
     latest_suggestion_entry,
+    list_profiles,
+    override_season,
     record_looks_right,
     record_suggestion,
     season_entry,
+    set_nickname,
+    switch_profile,
 )
 
 router = APIRouter(prefix="/api/profiles", tags=["profiles"])
@@ -57,6 +63,8 @@ class ProfileOut(BaseModel):
     name_vi: str
     found_by: Literal["quiz", "selfie", "override"]
     suggested_season: Season
+    # What produced the stored Suggestion (it stays "quiz"/"selfie" after an Override).
+    suggested_by: Literal["quiz", "selfie"]
     nickname: str | None
     is_active: bool
     last_used_at: datetime
@@ -107,6 +115,7 @@ async def _profile_out(db: DbSession, row: SeasonProfile) -> ProfileOut:
         name_vi=entry.name_vi,
         found_by=row.found_by,  # pyright: ignore[reportArgumentType]  # DB check constraint
         suggested_season=suggested,
+        suggested_by=row.suggestion_input["kind"],
         nickname=row.nickname,
         is_active=row.is_active,
         last_used_at=row.last_used_at,
@@ -221,3 +230,77 @@ async def looks_right(user_id: CurrentUserId, db: DbSession) -> Saved:
         raise HTTPException(status_code=404, detail="no Suggestion to confirm")
     await record_looks_right(db, entry)
     return Saved(profile=await _profile_out(db, row))
+
+
+class ProfileList(BaseModel):
+    profiles: list[ProfileOut]
+
+
+class OverrideBody(BaseModel):
+    season: Season
+
+
+class NicknameBody(BaseModel):
+    # Blank clears the nickname.
+    nickname: Annotated[str, StringConstraints(strip_whitespace=True, max_length=60)]
+
+
+def _not_found() -> HTTPException:
+    return HTTPException(status_code=404, detail="profile not found")
+
+
+@router.get("")
+async def profiles(user_id: CurrentUserId, db: DbSession) -> ProfileList:
+    """All of the user's Season Profiles, for the switcher."""
+    return ProfileList(
+        profiles=[await _profile_out(db, r) for r in await list_profiles(db, user_id)]
+    )
+
+
+@router.post("/{profile_id}/activate")
+async def activate_profile(profile_id: uuid.UUID, user_id: CurrentUserId, db: DbSession) -> Saved:
+    """Make a profile the Active Profile."""
+    try:
+        return Saved(profile=await _profile_out(db, await switch_profile(db, user_id, profile_id)))
+    except ProfileNotFoundError:
+        raise _not_found() from None
+
+
+@router.post("/{profile_id}/override")
+async def override_profile(
+    profile_id: uuid.UUID, body: OverrideBody, user_id: CurrentUserId, db: DbSession
+) -> Saved:
+    """Change a profile's Season. The response is the resulting Active Profile: the edited one, or
+    the user's existing profile for that Season (the edited one is then left untouched)."""
+    try:
+        return Saved(
+            profile=await _profile_out(
+                db, await override_season(db, user_id, profile_id, body.season)
+            )
+        )
+    except ProfileNotFoundError:
+        raise _not_found() from None
+
+
+@router.patch("/{profile_id}")
+async def rename_profile(
+    profile_id: uuid.UUID, body: NicknameBody, user_id: CurrentUserId, db: DbSession
+) -> Saved:
+    """Set or edit the optional nickname."""
+    try:
+        row = await set_nickname(db, user_id, profile_id, body.nickname or None)
+        return Saved(profile=await _profile_out(db, row))
+    except ProfileNotFoundError:
+        raise _not_found() from None
+
+
+@router.delete("/{profile_id}")
+async def remove_profile(
+    profile_id: uuid.UUID, user_id: CurrentUserId, db: DbSession
+) -> ActiveProfile:
+    """Delete a profile. The response is the Active Profile afterwards (null: back to the start)."""
+    try:
+        row = await delete_profile(db, user_id, profile_id)
+    except ProfileNotFoundError:
+        raise _not_found() from None
+    return ActiveProfile(profile=None if row is None else await _profile_out(db, row))

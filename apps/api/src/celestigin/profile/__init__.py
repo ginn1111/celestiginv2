@@ -41,7 +41,16 @@ from celestigin.profile.season_table import (
     Source,
     season_entry,
 )
-from celestigin.profile.store import activate_suggestion, get_active_profile
+from celestigin.profile.store import (
+    ProfileNotFoundError,
+    activate_suggestion,
+    delete_profile,
+    get_active_profile,
+    list_profiles,
+    override_season,
+    set_nickname,
+    switch_profile,
+)
 
 __all__ = [
     "CLOSE_CALL",
@@ -60,6 +69,7 @@ __all__ = [
     "NeighborSeason",
     "PaletteColor",
     "Profile",
+    "ProfileNotFoundError",
     "ProfileState",
     "QuizAnswers",
     "QuizScore",
@@ -73,15 +83,20 @@ __all__ = [
     "Vein",
     "activate_suggestion",
     "build_sliders",
+    "delete_profile",
     "effective_profile",
     "get_active_profile",
     "is_confirmed",
     "latest_suggestion_entry",
+    "list_profiles",
     "neighbor_across",
+    "override_season",
     "rank_seasons",
     "record_looks_right",
     "record_suggestion",
     "score_quiz",
     "season_entry",
+    "set_nickname",
     "suggest_season",
+    "switch_profile",
 ]

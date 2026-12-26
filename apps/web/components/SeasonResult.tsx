@@ -8,6 +8,7 @@ import type { components } from "@/lib/api/schema";
 import { useLanguage, useT } from "@/lib/i18n/language";
 import { seasonName } from "@/lib/season-name";
 import { Breakdown } from "./Breakdown";
+import { ProfileManager } from "./ProfileManager";
 
 type Profile = components["schemas"]["ProfileOut"];
 type Swatch = components["schemas"]["Swatch"];
@@ -55,6 +56,12 @@ export function SeasonResult() {
     };
   }, [router]);
 
+  // The Active Profile after a management action; none left means back to the start screen.
+  function onActive(next: Profile | null) {
+    if (next) setProfile(next);
+    else router.replace("/");
+  }
+
   if (failed) return <p role="alert">{t("common.error")}</p>;
   if (!profile) return <p>{t("common.loading")}</p>;
 
@@ -80,6 +87,11 @@ export function SeasonResult() {
         {t("result.shop")} ({t("result.shopSoon")})
       </button>
       <Link href="/quiz">{t("result.retake")}</Link>
+      <ProfileManager
+        key={`${profile.id}:${profile.season}:${profile.nickname}`}
+        active={profile}
+        onActive={onActive}
+      />
     </article>
   );
 }
