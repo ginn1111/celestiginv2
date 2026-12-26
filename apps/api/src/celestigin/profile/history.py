@@ -16,7 +16,7 @@ or ``{"kind": "selfie", "sample": ...}``, the same shape as on the profile.
 """
 
 import uuid
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,6 +24,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from celestigin.db.models import SuggestionHistory
 from celestigin.profile.axes import AxisPositions
 from celestigin.profile.season_table import Season
+
+GoldSilver = Literal["gold", "silver"]
 
 
 async def record_suggestion(
@@ -83,4 +85,35 @@ async def record_looks_right(db: AsyncSession, entry: SuggestionHistory) -> None
     """Append a confirmation of ``entry`` (once). Commits."""
     if not await is_confirmed(db, entry):
         db.add(SuggestionHistory(user_id=entry.user_id, event="looks_right", ref_id=entry.id))
+    await db.commit()
+
+
+async def latest_gold_silver(db: AsyncSession, entry: SuggestionHistory) -> GoldSilver | None:
+    """The user's newest gold-or-silver answer for ``entry``, or None."""
+    result = await db.execute(
+        select(SuggestionHistory.payload)
+        .where(
+            SuggestionHistory.event == "gold_silver_answer", SuggestionHistory.ref_id == entry.id
+        )
+        .order_by(SuggestionHistory.seq.desc())
+        .limit(1)
+    )
+    payload = result.scalar_one_or_none()
+    return None if payload is None else payload["answer"]
+
+
+async def record_gold_silver(
+    db: AsyncSession, entry: SuggestionHistory, answer: GoldSilver
+) -> None:
+    """Append the answer for ``entry`` unless it is already the newest. Commits. It never changes
+    the Season; it only drives the Breakdown's close-call line."""
+    if await latest_gold_silver(db, entry) != answer:
+        db.add(
+            SuggestionHistory(
+                user_id=entry.user_id,
+                event="gold_silver_answer",
+                ref_id=entry.id,
+                payload={"answer": answer},
+            )
+        )
     await db.commit()

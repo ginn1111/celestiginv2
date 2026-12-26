@@ -9,6 +9,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict
 
 from celestigin.profile.axes import AxisName, AxisPositions, neighbor_across
+from celestigin.profile.history import GoldSilver
 from celestigin.profile.quiz import AnswerEffect, QuizAnswers, score_quiz
 from celestigin.profile.season_table import Bilingual, Season, season_entry
 
@@ -43,10 +44,21 @@ class SliderBreakdown(BaseModel):
     effects: tuple[AnswerEffect, ...]
 
 
+def disagrees(undertone: float, gold_silver: GoldSilver | None) -> bool:
+    """Whether the answer contradicts the detected Undertone (below 0 is cool, from 0 warm)."""
+    return (gold_silver == "gold" and undertone < 0) or (gold_silver == "silver" and undertone >= 0)
+
+
 def build_sliders(
-    axes: AxisPositions, season: Season, suggestion_input: dict[str, Any]
+    axes: AxisPositions,
+    season: Season,
+    suggestion_input: dict[str, Any],
+    gold_silver: GoldSilver | None = None,
 ) -> list[SliderBreakdown]:
-    """The three sliders for a Suggestion of ``season`` made from ``suggestion_input``."""
+    """The three sliders for a Suggestion of ``season`` made from ``suggestion_input``.
+
+    A gold-or-silver answer that disagrees with the detected Undertone (gold is warm, silver is
+    cool) makes the Undertone slider a close call, so its neighbor Season is suggested."""
     readings = season_entry(season).readings
     effects: dict[AxisName, tuple[AnswerEffect, ...]] = {}
     if suggestion_input.get("kind") == "quiz":
@@ -55,7 +67,9 @@ def build_sliders(
     for axis in AXES:
         position: float = getattr(axes, axis)
         reading = getattr(readings, axis)
-        close = abs(position) < CLOSE_CALL
+        close = abs(position) < CLOSE_CALL or (
+            axis == "undertone" and disagrees(position, gold_silver)
+        )
         neighbor = season_entry(neighbor_across(axes, axis, season)) if close else None
         sliders.append(
             SliderBreakdown(

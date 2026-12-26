@@ -14,11 +14,15 @@ from celestigin.profile.breakdown import CLOSE_CALL, NeighborSeason, SliderBreak
 from celestigin.profile.color_sample import ColorSample, Rgb, score_color_sample
 from celestigin.profile.effective import Profile, ProfileState, effective_profile
 from celestigin.profile.history import (
+    GoldSilver,
     is_confirmed,
+    latest_gold_silver,
     latest_suggestion_entry,
+    record_gold_silver,
     record_looks_right,
     record_suggestion,
 )
+from celestigin.profile.natural import FEATURES, Feature, Skipped, skipped_features, usable_sample
 from celestigin.profile.quiz import (
     AnswerEffect,
     Contrast,
@@ -57,6 +61,7 @@ from celestigin.profile.store import (
 
 __all__ = [
     "CLOSE_CALL",
+    "FEATURES",
     "SEASON_TABLE",
     "TABLE_VERSION",
     "TIE_MARGIN",
@@ -68,6 +73,8 @@ __all__ = [
     "ColorSample",
     "Contrast",
     "Depth",
+    "Feature",
+    "GoldSilver",
     "Jewelry",
     "NeedsSeasonChoice",
     "NeighborSeason",
@@ -81,6 +88,7 @@ __all__ = [
     "Season",
     "SeasonEntry",
     "SeasonSuggestion",
+    "Skipped",
     "SliderBreakdown",
     "SliderReadings",
     "Source",
@@ -94,17 +102,21 @@ __all__ = [
     "get_active_profile",
     "has_selfie_consent",
     "is_confirmed",
+    "latest_gold_silver",
     "latest_suggestion_entry",
     "list_profiles",
     "neighbor_across",
     "override_season",
     "rank_seasons",
+    "record_gold_silver",
     "record_looks_right",
     "record_suggestion",
     "score_color_sample",
     "score_quiz",
     "season_entry",
     "set_nickname",
+    "skipped_features",
     "suggest_season",
     "switch_profile",
+    "usable_sample",
 ]
