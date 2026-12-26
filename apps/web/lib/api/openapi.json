@@ -297,6 +297,66 @@
         }
       }
     },
+    "/api/profiles/active/gold-silver": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Gold Silver",
+        "description": "Record which of gold or silver looks clearer against the user's skin swatch. Only for a\nselfie Suggestion. It never changes the Season; a disagreeing answer adds a close-call line.",
+        "operationId": "gold_silver_api_profiles_active_gold_silver_post",
+        "parameters": [
+          {
+            "name": "celestigin_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Celestigin Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoldSilverBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/profiles": {
       "get": {
         "tags": [
@@ -708,7 +768,7 @@
           "selfie"
         ],
         "summary": "Submit Color Sample",
-        "description": "Score a Color Sample. One clear Season is saved at once and becomes the Active Profile;\ntwo within the tie margin are returned unsaved. 403 until the user has consented.",
+        "description": "Score a Color Sample. One clear Season is saved at once and becomes the Active Profile;\ntwo within the tie margin are returned unsaved. Unnatural hair or eyes are left out of the\nscore (see `include`). 403 until the user has consented.",
         "operationId": "submit_color_sample_api_profiles_selfie_post",
         "parameters": [
           {
@@ -733,7 +793,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ColorSample"
+                "$ref": "#/components/schemas/SelfieSample"
               }
             }
           }
@@ -939,12 +999,23 @@
           "looks_right": {
             "type": "boolean",
             "title": "Looks Right"
+          },
+          "selfie": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SelfieExtras"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "required": [
           "sliders",
-          "looks_right"
+          "looks_right",
+          "selfie"
         ],
         "title": "Breakdown",
         "description": "How the profile's Suggestion was reached; stored data only, so it never changes later."
@@ -1015,6 +1086,23 @@
         ],
         "title": "Depth",
         "description": "How light or dark the hair and eyes are."
+      },
+      "GoldSilverBody": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "enum": [
+              "gold",
+              "silver"
+            ],
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "GoldSilverBody"
       },
       "HTTPValidationError": {
         "properties": {
@@ -1390,6 +1478,59 @@
         ],
         "title": "SeasonName"
       },
+      "SelfieExtras": {
+        "properties": {
+          "sample": {
+            "$ref": "#/components/schemas/ColorSample"
+          },
+          "used": {
+            "$ref": "#/components/schemas/ColorSample"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/Skipped"
+            },
+            "type": "array",
+            "title": "Skipped"
+          },
+          "included": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "hair",
+                "eyes"
+              ]
+            },
+            "type": "array",
+            "title": "Included"
+          },
+          "gold_silver": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "gold",
+                  "silver"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gold Silver"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sample",
+          "used",
+          "skipped",
+          "included",
+          "gold_silver"
+        ],
+        "title": "SelfieExtras",
+        "description": "What only a selfie Suggestion has: the Color Sample, what scoring left out of it, and the\nuser's gold-or-silver answer."
+      },
       "SelfiePick": {
         "properties": {
           "sample": {
@@ -1397,6 +1538,18 @@
           },
           "season": {
             "$ref": "#/components/schemas/Season"
+          },
+          "include": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "hair",
+                "eyes"
+              ]
+            },
+            "type": "array",
+            "title": "Include",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -1406,6 +1559,79 @@
           "season"
         ],
         "title": "SelfiePick"
+      },
+      "SelfieSample": {
+        "properties": {
+          "skin": {
+            "$ref": "#/components/schemas/Rgb"
+          },
+          "hair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rgb"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eyes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rgb"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "include": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "hair",
+                "eyes"
+              ]
+            },
+            "type": "array",
+            "title": "Include",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "skin"
+        ],
+        "title": "SelfieSample",
+        "description": "A Color Sample, plus the hair or eyes the user says are natural although they look dyed."
+      },
+      "Skipped": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "enum": [
+              "hair",
+              "eyes"
+            ],
+            "title": "Feature"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "vivid",
+              "outside_natural"
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feature",
+          "reason"
+        ],
+        "title": "Skipped"
       },
       "SliderBreakdown": {
         "properties": {

@@ -56,7 +56,9 @@ test("consent, selfie, result: only a Color Sample reaches the API", async ({
     expect(body.length).toBeLessThan(500);
     const json = JSON.parse(body) as Record<string, unknown>;
     expect(
-      Object.keys(json).every((k) => ["skin", "hair", "eyes"].includes(k)),
+      Object.keys(json).every((k) =>
+        ["skin", "hair", "eyes", "include"].includes(k),
+      ),
     ).toBe(true);
     expect(body).not.toMatch(/data:image|base64|PNG/);
   }

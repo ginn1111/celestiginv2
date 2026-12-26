@@ -7,8 +7,10 @@ import type { components } from "@/lib/api/schema";
 import { useLanguage, useT } from "@/lib/i18n/language";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { seasonName } from "@/lib/season-name";
+import { setCapture, clearCapture } from "@/lib/selfie/capture";
 import {
   checkPhoto,
+  sampleDots,
   takeColorSample,
   type ColorSample,
   type Rejection,
@@ -73,12 +75,18 @@ export function SelfieCheck() {
 
   async function submit(sample: ColorSample) {
     try {
-      const { data } = await api.POST("/api/profiles/selfie", { body: sample });
+      const { data } = await api.POST("/api/profiles/selfie", {
+        body: { ...sample, include: [] },
+      });
       if (data?.status === "saved") router.push("/season");
       else if (data?.status === "needs_choice")
         setStep({ name: "choice", candidates: data.candidates, sample });
-      else setStep({ name: "failed" });
+      else {
+        clearCapture();
+        setStep({ name: "failed" });
+      }
     } catch {
+      clearCapture();
       setStep({ name: "failed" });
     }
   }
@@ -86,11 +94,15 @@ export function SelfieCheck() {
   async function pick(sample: ColorSample, season: Candidate["season"]) {
     try {
       const { data } = await api.POST("/api/profiles/selfie/pick", {
-        body: { sample, season },
+        body: { sample, season, include: [] },
       });
       if (data?.status === "saved") router.push("/season");
-      else setStep({ name: "failed" });
+      else {
+        clearCapture();
+        setStep({ name: "failed" });
+      }
     } catch {
+      clearCapture();
       setStep({ name: "failed" });
     }
   }
@@ -100,6 +112,7 @@ export function SelfieCheck() {
     try {
       const faceFinder = await finder.current;
       if (!faceFinder) return;
+      clearCapture();
       const { canvas, pixels } = await drawPhoto(file);
       const faces = faceFinder.find(canvas);
       const rejection = checkPhoto(pixels, faces);
@@ -107,8 +120,18 @@ export function SelfieCheck() {
         setStep({ name: "rejected", reason: rejection });
         return;
       }
-      await submit(takeColorSample(pixels, faces[0]));
+      const sample = takeColorSample(pixels, faces[0]);
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", 0.85),
+      );
+      if (blob)
+        setCapture({
+          url: URL.createObjectURL(blob),
+          dots: sampleDots(pixels, faces[0], sample),
+        });
+      await submit(sample);
     } catch {
+      clearCapture();
       setStep({ name: "failed" });
     }
   }
