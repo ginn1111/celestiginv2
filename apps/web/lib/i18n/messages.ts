@@ -132,6 +132,11 @@ export const messages = {
     "language.label": "Ngôn ngữ",
     "language.vi": "Tiếng Việt",
     "language.en": "English",
+    "reveal.label": "Lộ diện mùa màu",
+    "reveal.select": "Chọn mùa",
+    "reveal.season": "Mùa",
+    "reveal.active": "★ Đang dùng",
+    "reveal.skip": "Bỏ qua",
   },
   en: {
     "home.tagline": "Outfit ideas for your personal color season",
@@ -264,6 +269,11 @@ export const messages = {
     "language.label": "Language",
     "language.vi": "Tiếng Việt",
     "language.en": "English",
+    "reveal.label": "Season reveal",
+    "reveal.select": "Select season",
+    "reveal.season": "Season",
+    "reveal.active": "★ Active",
+    "reveal.skip": "Skip",
   },
 } as const satisfies Record<Language, Record<string, string>>;
 
