@@ -11,6 +11,11 @@ const eslintConfig = defineConfig([
     rules: {
       // Flags every obj[key]; too noisy to act on.
       "security/detect-object-injection": "off",
+      // Primitives split their own props from the rest they forward to the DOM element.
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { ignoreRestSiblings: true },
+      ],
       "no-eval": "error",
       "no-implied-eval": "error",
       "no-new-func": "error",
@@ -28,10 +33,13 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored MediaPipe runtime copied by scripts/copy-face-finder.mjs.
+    "public/face-finder/**",
     "playwright-report/**",
     "test-results/**",
     ".open-next/**",
     ".wrangler/**",
+    "lib/api/schema.d.ts",
   ]),
 ]);
 

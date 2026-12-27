@@ -1,6 +1,6 @@
-# Celestigin
+# lumigin
 
-Celestigin helps people find their personal color season and shop clothes that suit it.
+lumigin helps people find their personal color season and shop clothes that suit it.
 
 ## Personal color
 

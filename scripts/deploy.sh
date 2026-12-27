@@ -3,7 +3,7 @@
 #
 #   scripts/deploy.sh [all|api|web]     (default: all)
 #
-#   api      trigger the Render deploy hook (Render builds apps/api from git)
+#   api      run migrations against DATABASE_URL, then trigger the Render deploy hook (Render builds apps/api from git)
 #   web      build the OpenNext Worker from this checkout and deploy it to Cloudflare
 #   all      api -> web
 #
@@ -37,7 +37,15 @@ require_pushed() {
   [[ $head == "$remote" ]] || die "HEAD $head is not origin/$deploy_branch $remote; push or check out $deploy_branch"
 }
 
+# Render has no release step on the free plan, so migrate before the new build goes live.
+# DATABASE_URL in .env.production is the Supabase URL (session or direct connection preferred).
+migrate() {
+  log "Applying database migrations"
+  (cd "$root/apps/api" && uv run --locked --no-dev alembic upgrade head)
+}
+
 deploy_api() {
+  migrate
   log "Triggering Render deploy of origin/$deploy_branch"
   curl --fail-with-body --silent --show-error --request POST "$RENDER_DEPLOY_HOOK_URL"
   printf '\nRender is building; follow it in the dashboard. Health check: %s/api/health\n' "$API_ORIGIN"
@@ -55,8 +63,8 @@ deploy_web() {
 
 target="${1:-all}"
 case $target in
-  all) needs=(RENDER_DEPLOY_HOOK_URL API_ORIGIN CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID) ;;
-  api) needs=(RENDER_DEPLOY_HOOK_URL API_ORIGIN) ;;
+  all) needs=(DATABASE_URL RENDER_DEPLOY_HOOK_URL API_ORIGIN CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID) ;;
+  api) needs=(DATABASE_URL RENDER_DEPLOY_HOOK_URL API_ORIGIN) ;;
   web) needs=(API_ORIGIN CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID) ;;
   *) die "usage: scripts/deploy.sh [all|api|web]" ;;
 esac

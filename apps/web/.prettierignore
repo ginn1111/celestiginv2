@@ -9,3 +9,6 @@ blob-report/
 .wrangler/
 pnpm-lock.yaml
 next-env.d.ts
+lib/api/openapi.json
+lib/api/schema.d.ts
+public/face-finder/
