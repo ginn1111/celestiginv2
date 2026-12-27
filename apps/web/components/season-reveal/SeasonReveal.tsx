@@ -1,39 +1,27 @@
 "use client";
 
-// The Season reveal: a character-select reel of the 12 Seasons lands on the Active Profile's
-// Season, then its card flips face-up over weather for that Season's family. Plays over the
-// result page after "Looks right", and hands control back when it ends or is skipped.
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Button } from "@/components/ui/Button";
 import { Typography } from "@/components/ui/Typography";
 import type { components } from "@/lib/api/schema";
 import { useLanguage, useT } from "@/lib/i18n/language";
-import { seasonName } from "@/lib/season-name";
+import { ENDS } from "../Breakdown";
 import "./season-reveal.css";
 import { WeatherLayer } from "./WeatherLayer";
 import { seasonFamily } from "./weather";
 
 type Profile = components["schemas"]["ProfileOut"];
 
-// Reel geometry, matching --card-w and --card-gap in the CSS.
-const STEP = 108;
-const HALF_CARD = 48;
-// The animation ends at about 3.8 s; the card then stays face-up before the page returns.
 const PLAY_MS = 4800;
 const REDUCED_MS = 3000;
 
 const vars = (o: Record<string, string | number>) => o as CSSProperties;
 
-/** A reel card: a Season, its names and its key color, as `GET /api/seasons` serves them. */
-type ReelSeason = components["schemas"]["SeasonListEntry"];
-
 export function SeasonReveal({
   profile,
-  seasons,
   onDone,
 }: {
   profile: Profile;
-  seasons: ReelSeason[];
   onDone: () => void;
 }) {
   const t = useT();
@@ -54,12 +42,6 @@ export function SeasonReveal({
     return () => clearTimeout(timer);
   }, []);
 
-  const index = seasons.findIndex((s) => s.season === profile.season);
-  const number = String(index + 1).padStart(2, "0");
-  const reel = [...seasons, ...seasons, ...seasons];
-  const landing = seasons.length + index;
-  const cardColor = profile.palette[0].hex;
-
   return (
     <div
       role="dialog"
@@ -69,80 +51,71 @@ export function SeasonReveal({
       className="season-reveal"
     >
       <div className="season-reveal-stage">
-        <div className="season-reveal-select">
-          <Typography
-            variant="label"
-            className="season-reveal-label block"
-            aria-hidden
-          >
-            {t("reveal.select")}
+        <div className="sr-content">
+          <Typography variant="label" className="text-secondary!">
+            {t("reveal.traits")}
           </Typography>
-          <div className="season-reveal-window" aria-hidden>
-            <div
-              className="season-reveal-reel"
-              style={vars({ "--end": `${-(landing * STEP + HALF_CARD)}px` })}
-            >
-              {reel.map((s, i) => (
-                <div
-                  key={`${s.season}-${i}`}
-                  className="season-reveal-mini"
-                  style={{
-                    background: i === landing ? cardColor : s.key_hex,
-                  }}
+          <ul className="grid gap-gutter-sm">
+            {profile.breakdown.sliders.map(({ axis, position }, i) => {
+              const [left, right] = ENDS[axis];
+              const value = (position + 1) / 2;
+              return (
+                <li
+                  key={axis}
+                  className="sr-gauge"
+                  style={vars({ "--i": i, "--position": value * 100 + "%" })}
                 >
-                  {seasonName(s, language)}
-                </div>
-              ))}
-            </div>
-            <span className="season-reveal-cursor" />
-          </div>
-          <div className="season-reveal-flipwrap">
-            <div className="season-reveal-flip">
-              <div
-                className="season-reveal-face season-reveal-back"
-                style={{ background: cardColor }}
-              />
-              <div className="season-reveal-face season-reveal-front">
-                <Typography
-                  as="div"
-                  variant="label"
-                  mono
-                  className="season-reveal-top"
-                >
-                  <span>
-                    {t("reveal.season")} · {number}
-                  </span>
-                  <span data-testid="reveal-active">{t("reveal.active")}</span>
-                </Typography>
-                <div className="season-reveal-art">
-                  {profile.palette.slice(0, 6).map((c) => (
-                    <span key={c.hex} style={{ background: c.hex }} />
-                  ))}
-                </div>
-                <strong
-                  className="season-reveal-name"
-                  data-testid="reveal-name"
-                >
-                  {seasonName(profile, language)}
-                </strong>
-                {profile.breakdown.sliders.map((s, i) => {
-                  const value = (s.position + 1) / 2;
-                  return (
-                    <div key={s.axis} className="season-reveal-stat">
-                      <Typography as="span" variant="label" mono>
-                        {t(`axis.${s.axis}`)}
-                      </Typography>
-                      <span className="season-reveal-bar">
-                        <i style={vars({ "--v": value, "--i": i })} />
+                  <div className="flex items-center justify-between">
+                    <Typography variant="body">{t(`axis.${axis}`)}</Typography>
+                    <span className="sr-reading">
+                      {value.toFixed(2)}{" "}
+                      {position === 0
+                        ? null
+                        : t(`end.${position > 0 ? right : left}`)}{" "}
+                      <span aria-hidden="true" className="text-success">
+                        ✓
                       </span>
-                      <Typography as="span" variant="label" mono>
-                        {Math.round(value * 100)}
-                      </Typography>
-                    </div>
-                  );
-                })}
-                <span className="season-reveal-shine" />
+                    </span>
+                  </div>
+                  <div className="sr-track" aria-hidden="true">
+                    <i />
+                  </div>
+                  <div className="flex justify-between font-mono text-label-sm text-on-surface-variant">
+                    <span>{t(`end.${left}`)}</span>
+                    <span>{t(`end.${right}`)}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div>
+            <div className="sr-badge">
+              <div className="flex items-center justify-center gap-gutter-sm text-label-lg uppercase">
+                <span
+                  aria-hidden="true"
+                  className="grid size-5 place-items-center rounded-full border"
+                >
+                  ✓
+                </span>
+                {t("reveal.identified")}
               </div>
+              <Typography as="h2" variant="display" data-testid="reveal-name">
+                {profile.name_en}
+              </Typography>
+              {language === "vi" && (
+                <Typography variant="body">{profile.name_vi}</Typography>
+              )}
+            </div>
+            <div className="sr-palette" aria-hidden="true">
+              {profile.palette.map(({ hex }, i) => (
+                <span
+                  key={hex}
+                  style={{
+                    backgroundColor: hex,
+                    animationDelay: 2550 + i * 40 + "ms",
+                  }}
+                />
+              ))}
             </div>
           </div>
         </div>

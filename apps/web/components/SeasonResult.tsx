@@ -47,10 +47,7 @@ export function SeasonResult() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [failed, setFailed] = useState(false);
   // Set by a "Looks right" tap only, so the Season reveal never plays on page load.
-  const [reveal, setReveal] = useState<{
-    profile: Profile;
-    seasons: components["schemas"]["SeasonListEntry"][];
-  } | null>(null);
+  const [reveal, setReveal] = useState<Profile | null>(null);
   // The selfie photo lives in memory only, and only while this page is shown.
   const [capture] = useState(peekCapture);
 
@@ -89,27 +86,16 @@ export function SeasonResult() {
     return <Typography variant="body">{t("common.loading")}</Typography>;
 
   async function looksRight() {
-    // The reel needs all 12 Seasons; if they cannot be loaded the confirmation still stands.
-    const seasons = api
-      .GET("/api/seasons")
-      .then(({ data }) => data?.seasons)
-      .catch(() => undefined);
     const { data } = await api.POST("/api/profiles/active/looks-right");
     if (!data) throw new Error("looks-right failed");
     setProfile(data.profile);
-    const all = await seasons;
-    if (all?.some((s) => s.season === data.profile.season))
-      setReveal({ profile: data.profile, seasons: all });
+    setReveal(data.profile);
   }
 
   return (
     <article className="flex flex-col gap-gutter-xl">
       {reveal && (
-        <SeasonReveal
-          profile={reveal.profile}
-          seasons={reveal.seasons}
-          onDone={() => setReveal(null)}
-        />
+        <SeasonReveal profile={reveal} onDone={() => setReveal(null)} />
       )}
       <Typography as="h1" variant="display" data-testid="season-name">
         {seasonName(profile, language)}

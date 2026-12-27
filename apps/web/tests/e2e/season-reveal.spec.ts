@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { SOFT_AUTUMN_ANSWERS, takeQuiz } from "./helpers";
 
-// Reduced motion shows the final card at once, so the test does not wait on the reel.
+// Reduced motion shows the gauges and result immediately.
 test.use({ reducedMotion: "reduce" });
 
 test("Looks right plays the Season reveal, then returns to the same Active Profile", async ({
@@ -22,7 +22,12 @@ test("Looks right plays the Season reveal, then returns to the same Active Profi
 
   const reveal = page.getByTestId("season-reveal");
   await expect(reveal.getByTestId("reveal-name")).toHaveText("Soft Autumn");
-  await expect(reveal.getByTestId("reveal-active")).toHaveText(/active/i);
+  await expect(reveal.getByText("Season identified")).toBeVisible();
+  await expect(reveal.getByRole("listitem")).toHaveCount(3);
+  for (const trait of ["Undertone", "Value", "Chroma"]) {
+    await expect(reveal.getByText(trait, { exact: true })).toBeVisible();
+  }
+  await expect(reveal.locator("canvas")).toHaveCount(0);
 
   await reveal.getByRole("button", { name: "Skip" }).click();
 
