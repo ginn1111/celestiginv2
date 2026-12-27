@@ -199,7 +199,7 @@ rounded:
 
 Motion is calibrated and restrained: interactive swatch selections and button states respond within `100ms`, while seasonal palette transitions and drawer sheets settle smoothly over `220ms`. Only `transform`, `opacity`, and color properties animate, respecting `prefers-reduced-motion`.
 
-The one documented exception to the `220ms` cap is the Season reveal: after the user taps "Looks right", a reel of the 12 Seasons lands on their Season and its card flips face-up over weather for that Season's family (about 3 seconds of motion, once per confirmation, never on page load). A Skip control ends it at once; under `prefers-reduced-motion` the final card shows instantly and no weather draws.
+The one documented exception to the `220ms` cap is the Season reveal: after the user taps "Looks right", three gauges settle on the confirmed profile’s values, then an outlined Season badge and palette appear over seasonal weather (about 3 seconds of motion, once per confirmation, never on page load). A Skip control ends it at once; under `prefers-reduced-motion` the final result shows instantly and no weather draws.
 
 ```yaml
 motion:

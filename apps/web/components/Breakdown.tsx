@@ -15,7 +15,7 @@ export type BreakdownData = components["schemas"]["Breakdown"];
 type Slider = components["schemas"]["SliderBreakdown"];
 type Axis = Slider["axis"];
 
-const ENDS: Record<Axis, [Term, Term]> = {
+export const ENDS: Record<Axis, [Term, Term]> = {
   undertone: ["cool", "warm"],
   value: ["light", "deep"],
   chroma: ["soft", "bright"],
