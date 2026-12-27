@@ -8,7 +8,7 @@
 
 ## Project Overview
 
-Celestigin is a web app for finding outfit ideas, looking them up and organizing them by the user's **personal color season**: one of 12 seasons (e.g. Soft Autumn), found from a selfie analyzed on the phone (only a few sampled colors reach the API) or from a short quiz, both scored on undertone, value and chroma. The first market is Vietnam, so prices are in VND. See `docs/plans/2026-12-27-personal-color-design.md`, `docs/superpowers/specs/2026-12-27-season-from-selfie-design.md`, `docs/adr/` and the domain terms in `GLOSSARY.md`.
+Celestigin (brand: **lumigin**) is a web app for finding outfit ideas, looking them up and organizing them by the user's **personal color season**: one of 12 seasons (e.g. Soft Autumn), found from a selfie analyzed on the phone (only a few sampled colors reach the API) or from a short quiz, both scored on undertone, value and chroma. The first market is Vietnam, so prices are in VND. See `docs/plans/2026-12-27-personal-color-design.md`, `docs/superpowers/specs/2026-12-27-season-from-selfie-design.md`, `docs/adr/` and the domain terms in `GLOSSARY.md`.
 
 - **Celes** is the in-app AI agent. It asks for the user's shopping budget (total and per item, per store), finds outfits and products that fit it and the user's season palette, and recommends **stylists** who dress the user's season.
 - **The user can change everything.** They can override their season, budget, palette, stores and stylist. They can pin or exclude items and re-run a recommendation. Recommendations are suggestions and never replace what the user chose.

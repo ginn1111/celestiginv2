@@ -19,7 +19,7 @@ export function SiteHeader() {
           href="/"
           className="inline-flex min-h-11 items-center font-display text-title-md text-on-surface no-underline"
         >
-          Celestigin
+          lumigin
         </Link>
       )}
       <LanguageSwitch />

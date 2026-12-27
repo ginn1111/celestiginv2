@@ -37,7 +37,7 @@ def create_app(database_url: str | None = None, *, secure_cookies: bool | None =
         yield
         await engine.dispose()
 
-    app = FastAPI(title="Celestigin API", lifespan=lifespan)
+    app = FastAPI(title="lumigin API", lifespan=lifespan)
 
     @app.get("/api/health")
     def health() -> Health:  # pyright: ignore[reportUnusedFunction]

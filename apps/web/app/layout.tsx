@@ -22,7 +22,7 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Celestigin",
+  title: "lumigin",
   description: "Outfit ideas for your personal color season",
 };
 

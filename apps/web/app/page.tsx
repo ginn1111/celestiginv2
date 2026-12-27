@@ -7,7 +7,7 @@ export default function Home() {
     <main className="flex flex-col gap-gutter-lg">
       <HealthPing />
       <Typography as="h1" variant="display">
-        Celestigin
+        lumigin
       </Typography>
       <HomeContent />
     </main>

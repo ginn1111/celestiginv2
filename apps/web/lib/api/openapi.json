@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Celestigin API",
+    "title": "lumigin API",
     "version": "0.1.0"
   },
   "paths": {
