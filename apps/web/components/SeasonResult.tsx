@@ -141,7 +141,7 @@ export function SeasonResult() {
         <Swatches colors={profile.avoid} />
       </section>
       <div className="flex flex-col gap-gutter-sm">
-        <Button variant="with-icon" icon={<Icon name="store" />} disabled>
+        <Button variant="secondary" icon={<Icon name="store" />} disabled>
           {t("result.shop")} ({t("result.shopSoon")})
         </Button>
         <Button variant="secondary" href="/selfie">

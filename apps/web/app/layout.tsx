@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, Space_Grotesk, Space_Mono } from "next/font/google";
+import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
 // Self-hosted at build time by next/font; the browser never calls Google Fonts.
@@ -32,7 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${spaceGrotesk.variable} ${instrumentSans.variable} ${spaceMono.variable}`}
     >
       <body>
-        <div className="mx-auto min-h-dvh w-full max-w-md px-page-margin py-gutter-lg">
+        <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-gutter-lg px-page-margin py-gutter-lg">
+          <SiteHeader />
           {children}
         </div>
       </body>

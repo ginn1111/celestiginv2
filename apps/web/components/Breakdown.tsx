@@ -46,7 +46,7 @@ function SliderRow({ slider }: { slider: Slider }) {
         />
       </div>
       <div className="flex items-center gap-gutter-sm">
-        <Typography as="span" variant="label" mono>
+        <Typography as="span" variant="label">
           {t(`end.${left}`)}
         </Typography>
         <div
@@ -59,7 +59,7 @@ function SliderRow({ slider }: { slider: Slider }) {
             style={{ left: `${percent}%` }}
           />
         </div>
-        <Typography as="span" variant="label" mono>
+        <Typography as="span" variant="label">
           {t(`end.${right}`)}
         </Typography>
       </div>
@@ -141,14 +141,19 @@ export function Breakdown({
   // Confirmed Breakdowns start closed; the user can reopen them.
   const [open, setOpen] = useState(!breakdown.looks_right);
   const [failed, setFailed] = useState(false);
+  // One confirmation per tap: a second tap while saving would save and play the reveal twice.
+  const [saving, setSaving] = useState(false);
 
   async function confirm() {
+    setSaving(true);
     try {
       await onLooksRight();
       setFailed(false);
       setOpen(false);
     } catch {
       setFailed(true);
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -188,6 +193,8 @@ export function Breakdown({
             <Button
               variant="with-icon"
               icon={<Icon name="check" />}
+              disabled={saving}
+              aria-busy={saving}
               onClick={confirm}
             >
               {t("breakdown.looksRight")}

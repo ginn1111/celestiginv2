@@ -37,26 +37,28 @@ export function HomeContent() {
       <Typography variant="body" className="text-on-surface-variant">
         {t("home.tagline")}
       </Typography>
-      {ready && (
-        <section className="flex flex-col gap-gutter-md">
-          <Typography as="h2" variant="display" size="md">
-            {t("start.title")}
+      {/* Laid out while the Active Profile loads, so the page does not jump when it appears. */}
+      <section
+        aria-hidden={!ready}
+        className={`flex flex-col gap-gutter-md ${ready ? "" : "invisible"}`}
+      >
+        <Typography as="h2" variant="display" size="md">
+          {t("start.title")}
+        </Typography>
+        <Button
+          variant="with-icon"
+          icon={<Icon name="camera" />}
+          onClick={() => router.push("/selfie")}
+        >
+          {t("start.selfie")}
+        </Button>
+        <Card variant="interactive" href="/quiz">
+          <Typography variant="body" size="md">
+            {t("start.quiz")}
           </Typography>
-          <Button
-            variant="with-icon"
-            icon={<Icon name="camera" />}
-            onClick={() => router.push("/selfie")}
-          >
-            {t("start.selfie")}
-          </Button>
-          <Card variant="interactive" href="/quiz">
-            <Typography variant="body" size="md">
-              {t("start.quiz")}
-            </Typography>
-            <Icon name="arrow" />
-          </Card>
-        </section>
-      )}
+          <Icon name="arrow" />
+        </Card>
+      </section>
       <Button variant="secondary" href="/settings">
         {t("settings.link")}
       </Button>

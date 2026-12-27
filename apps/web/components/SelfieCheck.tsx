@@ -277,9 +277,17 @@ export function SelfieCheck() {
         </>
       )}
       {step.name === "failed" && (
-        <Typography variant="body" role="alert" className="text-error">
-          {t("common.error")}
-        </Typography>
+        <>
+          <Typography variant="body" role="alert" className="text-error">
+            {t("common.error")}
+          </Typography>
+          <Card variant="interactive" href="/quiz">
+            <Typography variant="body" size="md">
+              {t("start.quiz")}
+            </Typography>
+            <Icon name="arrow" />
+          </Card>
+        </>
       )}
     </section>
   );

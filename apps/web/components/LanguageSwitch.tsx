@@ -15,7 +15,6 @@ export function LanguageSwitch() {
 
   return (
     <Tabs
-      className="self-end"
       label={t("language.label")}
       tabs={LANGUAGES.map((l) => ({ id: l, label: t(`language.${l}`) }))}
       value={language}

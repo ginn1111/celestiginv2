@@ -162,13 +162,18 @@ export function ProfileManager({
             </Typography>
           )}
 
-        <div className="flex flex-col gap-gutter-sm">
-          <label className="flex flex-col gap-gutter-xs">
-            <Typography as="span" variant="label">
-              {t("profiles.changeSeason")}
-            </Typography>
+        <div className="flex flex-col gap-gutter-xs">
+          <label
+            htmlFor="override-select"
+            className="text-label-lg text-on-surface-variant uppercase"
+          >
+            {t("profiles.changeSeason")}
+          </label>
+          <div className="flex gap-gutter-sm">
             <select
+              id="override-select"
               data-testid="override-select"
+              className="min-w-0 flex-1"
               value={overrideTo}
               onChange={(e) => setOverrideTo(e.target.value as SeasonId)}
             >
@@ -178,38 +183,47 @@ export function ProfileManager({
                 </option>
               ))}
             </select>
-          </label>
-          <Button
-            variant="secondary"
-            data-testid="override-apply"
-            disabled={overrideTo === active.season}
-            onClick={override}
-          >
-            {t("profiles.apply")}
-          </Button>
+            <Button
+              variant="secondary"
+              data-testid="override-apply"
+              disabled={overrideTo === active.season}
+              onClick={override}
+            >
+              {t("profiles.apply")}
+            </Button>
+          </div>
         </div>
 
         <form
-          className="flex flex-col gap-gutter-sm"
+          className="flex flex-col gap-gutter-xs"
           onSubmit={(e) => {
             e.preventDefault();
             saveNickname();
           }}
         >
-          <label className="flex flex-col gap-gutter-xs">
-            <Typography as="span" variant="label">
-              {t("profiles.nickname")}
-            </Typography>
+          <label
+            htmlFor="nickname-input"
+            className="text-label-lg text-on-surface-variant uppercase"
+          >
+            {t("profiles.nickname")}
+          </label>
+          <div className="flex gap-gutter-sm">
             <input
+              id="nickname-input"
               data-testid="nickname-input"
+              className="min-w-0 flex-1"
               value={nickname}
               maxLength={60}
               onChange={(e) => setNickname(e.target.value)}
             />
-          </label>
-          <Button type="submit" variant="secondary" data-testid="nickname-save">
-            {t("profiles.save")}
-          </Button>
+            <Button
+              type="submit"
+              variant="secondary"
+              data-testid="nickname-save"
+            >
+              {t("profiles.save")}
+            </Button>
+          </div>
         </form>
 
         {confirmDelete ? (

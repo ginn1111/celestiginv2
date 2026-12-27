@@ -156,6 +156,12 @@
     border-color: var(--color-outline-variant);
   }
 
+  html {
+    accent-color: var(--color-primary);
+    caret-color: var(--color-primary);
+    scrollbar-color: var(--color-outline) transparent;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-on-background);
@@ -165,9 +171,32 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
   input:not([type="radio"], [type="checkbox"], [type="file"]),
   select {
     @apply min-h-11 w-full rounded-base border border-outline-variant bg-surface-container-lowest px-gutter-md text-body-md text-on-surface;
+  }
+
+  /* WebKit (iOS Safari, TikTok's in-app browser) ignores height and padding on a native
+     menulist, so the select draws its own chevron from currentColor. */
+  select {
+    @apply appearance-none pr-gutter-xl;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      calc(100% - 20px) 50%,
+      calc(100% - 15px) 50%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
   }
 
   :focus-visible {

@@ -46,7 +46,10 @@ export function Quiz() {
     }
   }
 
-  const complete = QUIZ_QUESTIONS.every((q) => answers[q.id] !== undefined);
+  const answered = QUIZ_QUESTIONS.filter(
+    (q) => answers[q.id] !== undefined,
+  ).length;
+  const complete = answered === QUIZ_QUESTIONS.length;
 
   if (candidates) {
     return (
@@ -140,14 +143,29 @@ export function Quiz() {
           </div>
         </fieldset>
       ))}
-      <Button
-        type="submit"
-        variant="with-icon"
-        icon={<Icon name="check" />}
-        disabled={!complete || busy}
-      >
-        {t("quiz.submit")}
-      </Button>
+      <div className="flex flex-col gap-gutter-sm">
+        {/* Says why the button is still disabled. */}
+        <Typography
+          variant="body"
+          size="md"
+          aria-live="polite"
+          className="text-on-surface-variant"
+        >
+          <span className="font-mono tabular-nums text-on-surface">
+            {answered}/{QUIZ_QUESTIONS.length}
+          </span>{" "}
+          {t("quiz.answered")}
+        </Typography>
+        <Button
+          type="submit"
+          variant="with-icon"
+          icon={<Icon name="check" />}
+          disabled={!complete || busy}
+          aria-busy={busy}
+        >
+          {t("quiz.submit")}
+        </Button>
+      </div>
       {failed && (
         <Typography
           variant="body"
