@@ -6,6 +6,12 @@ export const DEFAULT_LANGUAGE: Language = "vi";
 
 export const messages = {
   vi: {
+    "detect.prev": "Mùa trước",
+    "detect.next": "Mùa tiếp theo",
+    "detect.browse": "Khám phá 12 mùa màu",
+    "detect.privacy":
+      "Ảnh ở lại trên thiết bị. Chỉ mẫu màu được gửi để phân tích.",
+    "detect.retry": "Thử lại",
     "home.tagline": "Gợi ý trang phục hợp với mùa màu cá nhân của bạn",
     "start.title": "Tìm mùa màu cá nhân của bạn",
     "start.selfie": "Dùng ảnh selfie",
@@ -139,12 +145,20 @@ export const messages = {
     "language.vi": "Tiếng Việt",
     "language.en": "English",
     "reveal.label": "Lộ diện mùa màu",
+    "reveal.traits": "Ba đặc điểm màu sắc",
+    "reveal.identified": "Đã xác định mùa màu",
     "reveal.select": "Chọn mùa",
     "reveal.season": "Mùa",
     "reveal.active": "★ Đang dùng",
     "reveal.skip": "Bỏ qua",
   },
   en: {
+    "detect.prev": "Previous season",
+    "detect.next": "Next season",
+    "detect.browse": "Explore the 12 seasons",
+    "detect.privacy":
+      "Your photo stays on this device. Only color samples are sent for analysis.",
+    "detect.retry": "Try again",
     "home.tagline": "Outfit ideas for your personal color season",
     "start.title": "Find your personal color season",
     "start.selfie": "Use a selfie",
@@ -282,6 +296,8 @@ export const messages = {
     "language.vi": "Tiếng Việt",
     "language.en": "English",
     "reveal.label": "Season reveal",
+    "reveal.traits": "Your three color traits",
+    "reveal.identified": "Season identified",
     "reveal.select": "Select season",
     "reveal.season": "Season",
     "reveal.active": "★ Active",

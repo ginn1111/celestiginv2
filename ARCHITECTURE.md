@@ -76,6 +76,7 @@ Ports exist only where something varies. Catalog and stylists query our own Post
 | Path | Purpose | Status |
 |---|---|---|
 | `app/` | Routes: `/` (start screen), `/quiz`, `/selfie`, `/season` (result, Breakdown, profile management), `/settings` exist; `/celes`, `/boards`, `/admin/videos` planned | partial |
+| `app/prototype/detect/` | Development-only season browser and entry to the existing quiz and selfie routes | exists |
 | `components/` | UI components; `components/ui/` holds primitives | exists (`HomeContent`, `Quiz`, `SelfieCheck`, `SelfieExtras`, `SeasonResult`, `Breakdown`, `TermDrawing`, `ProfileManager`, `Settings`, `HealthPing`, `LanguageSwitch`) |
 | `lib/api/` | Generated `openapi-fetch` client (`client.ts`, committed `openapi.json` and `schema.d.ts` from `pnpm gen:api`); the only way to reach the backend | exists |
 | `lib/i18n/` | Message tables (Vietnamese default, English) and `useT` / `useLanguage` hooks; Season names stay English (ADR 0002) | exists |
