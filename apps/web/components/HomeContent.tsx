@@ -1,10 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
 import { useT } from "@/lib/i18n/language";
+import { Button } from "./ui/Button";
+import { Card } from "./ui/Card";
+import { Icon } from "./ui/Icon";
+import { Typography } from "./ui/Typography";
 
 // A returning visitor lands on their Active Profile; everyone else sees the start screen.
 export function HomeContent() {
@@ -31,17 +34,32 @@ export function HomeContent() {
 
   return (
     <>
-      <p>{t("home.tagline")}</p>
+      <Typography variant="body" className="text-on-surface-variant">
+        {t("home.tagline")}
+      </Typography>
       {ready && (
-        <section>
-          <h2>{t("start.title")}</h2>
-          <button type="button" onClick={() => router.push("/selfie")}>
+        <section className="flex flex-col gap-gutter-md">
+          <Typography as="h2" variant="display" size="md">
+            {t("start.title")}
+          </Typography>
+          <Button
+            variant="with-icon"
+            icon={<Icon name="camera" />}
+            onClick={() => router.push("/selfie")}
+          >
             {t("start.selfie")}
-          </button>
-          <Link href="/quiz">{t("start.quiz")}</Link>
+          </Button>
+          <Card variant="interactive" href="/quiz">
+            <Typography variant="body" size="md">
+              {t("start.quiz")}
+            </Typography>
+            <Icon name="arrow" />
+          </Card>
         </section>
       )}
-      <Link href="/settings">{t("settings.link")}</Link>
+      <Button variant="secondary" href="/settings">
+        {t("settings.link")}
+      </Button>
     </>
   );
 }

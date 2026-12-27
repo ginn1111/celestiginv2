@@ -4,7 +4,7 @@ import { Quiz } from "@/components/Quiz";
 
 export default function QuizPage() {
   return (
-    <main>
+    <main className="flex flex-col gap-gutter-lg">
       <LanguageSwitch />
       <Suspense>
         <Quiz />

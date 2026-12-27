@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { setLanguage, useLanguage, useT } from "@/lib/i18n/language";
 import { LANGUAGES } from "@/lib/i18n/messages";
+import { Tabs } from "./ui/Tabs";
 
 export function LanguageSwitch() {
   const language = useLanguage();
@@ -13,17 +14,12 @@ export function LanguageSwitch() {
   }, [language]);
 
   return (
-    <div role="group" aria-label={t("language.label")}>
-      {LANGUAGES.map((l) => (
-        <button
-          key={l}
-          type="button"
-          aria-pressed={l === language}
-          onClick={() => setLanguage(l)}
-        >
-          {t(`language.${l}`)}
-        </button>
-      ))}
-    </div>
+    <Tabs
+      className="self-end"
+      label={t("language.label")}
+      tabs={LANGUAGES.map((l) => ({ id: l, label: t(`language.${l}`) }))}
+      value={language}
+      onChange={setLanguage}
+    />
   );
 }

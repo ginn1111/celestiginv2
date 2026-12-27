@@ -3,6 +3,7 @@
 > **Status: season-finding slice built.** The API serves `/api/health`, `/api/me`, `/api/seasons`, the Quiz and Season Profile routes under `/api/profiles` and the Selfie Check routes under `/api/profiles/selfie`, plus `DELETE /api/me/data`. It has Postgres with Alembic migrations (users, sessions, season profiles, suggestion history, selfie consents) and anonymous sessions. The web app has the start screen, Quiz (`/quiz`), Selfie Check (`/selfie`), result page with Breakdown and profile management (`/season`) and Settings (`/settings`). Verification lanes, CI, Docker and deploy tooling exist; the `profile` module (Season table, Quiz and Color Sample scoring, `effective_profile`, Season Profiles, Suggestion history) exists; Celes, the catalog, budgets and stylists do not yet. When you change the stack, layout or commands, update this file, `ARCHITECTURE.md` or `RULES.md` in the same change. Do not document something as working until it is in the repo.
 
 - **`ARCHITECTURE.md`**: read before adding or moving a module, route, graph node, seam or dependency. It covers the tech stack, system shape and directory layout per side.
+- **`DESIGN.md`**: read before writing or changing any UI in `apps/web` (tokens, typography, `components/ui/` primitives).
 - **`RULES.md`**: read before writing code on any side. It covers conventions for all sides, frontend, backend and agent, including the required test cases.
 
 ## Project Overview

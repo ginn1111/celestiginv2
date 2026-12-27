@@ -1,5 +1,24 @@
 import type { Metadata } from "next";
+import { Instrument_Sans, Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
+
+// Self-hosted at build time by next/font; the browser never calls Google Fonts.
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin", "latin-ext", "vietnamese"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-instrument-sans",
+  display: "swap",
+});
+const spaceMono = Space_Mono({
+  subsets: ["latin", "latin-ext", "vietnamese"],
+  weight: ["400", "700"],
+  variable: "--font-space-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Celestigin",
@@ -8,8 +27,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi">
-      <body>{children}</body>
+    <html
+      lang="vi"
+      className={`${spaceGrotesk.variable} ${instrumentSans.variable} ${spaceMono.variable}`}
+    >
+      <body>
+        <div className="mx-auto min-h-dvh w-full max-w-md px-page-margin py-gutter-lg">
+          {children}
+        </div>
+      </body>
     </html>
   );
 }

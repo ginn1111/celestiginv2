@@ -13,7 +13,7 @@ function Frame({ children }: { children: React.ReactNode }) {
       height={64}
       aria-hidden="true"
       focusable="false"
-      className="rounded border"
+      className="rounded-sm border"
     >
       {children}
     </svg>

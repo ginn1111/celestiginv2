@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
@@ -11,22 +10,28 @@ import { clearCapture, peekCapture } from "@/lib/selfie/capture";
 import { Breakdown } from "./Breakdown";
 import { ProfileManager } from "./ProfileManager";
 import { SelfieExtras } from "./SelfieExtras";
+import { Button } from "./ui/Button";
+import { Icon } from "./ui/Icon";
+import { Typography } from "./ui/Typography";
 
 type Profile = components["schemas"]["ProfileOut"];
 type Swatch = components["schemas"]["Swatch"];
 
 function Swatches({ colors }: { colors: Swatch[] }) {
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="grid grid-cols-4 gap-gutter-sm">
       {colors.map((c) => (
-        <li key={c.hex}>
+        <li key={c.hex} className="flex flex-col gap-gutter-xs">
           <span
             role="img"
             aria-label={c.name}
             title={`${c.name} ${c.hex}`}
-            className="block h-10 w-10 rounded-full border"
+            className="block aspect-square w-full rounded-sm border"
             style={{ backgroundColor: c.hex }}
           />
+          <Typography as="span" variant="label" mono>
+            {c.hex}
+          </Typography>
         </li>
       ))}
     </ul>
@@ -68,8 +73,14 @@ export function SeasonResult() {
     else router.replace("/");
   }
 
-  if (failed) return <p role="alert">{t("common.error")}</p>;
-  if (!profile) return <p>{t("common.loading")}</p>;
+  if (failed)
+    return (
+      <Typography variant="body" role="alert" className="text-error">
+        {t("common.error")}
+      </Typography>
+    );
+  if (!profile)
+    return <Typography variant="body">{t("common.loading")}</Typography>;
 
   async function looksRight() {
     const { data } = await api.POST("/api/profiles/active/looks-right");
@@ -78,8 +89,10 @@ export function SeasonResult() {
   }
 
   return (
-    <article>
-      <h1 data-testid="season-name">{seasonName(profile, language)}</h1>
+    <article className="flex flex-col gap-gutter-xl">
+      <Typography as="h1" variant="display" data-testid="season-name">
+        {seasonName(profile, language)}
+      </Typography>
       <Breakdown
         key={`${profile.id}-${profile.breakdown.looks_right}`}
         breakdown={profile.breakdown}
@@ -94,16 +107,32 @@ export function SeasonResult() {
           )
         }
       />
-      <h2>{t("result.palette")}</h2>
-      <Swatches colors={profile.palette} />
-      <h2>{t("result.avoid")}</h2>
-      <Swatches colors={profile.avoid} />
-      <button type="button" disabled>
-        {t("result.shop")} ({t("result.shopSoon")})
-      </button>
-      <Link href="/selfie">{t("result.retakeSelfie")}</Link>
-      <Link href="/quiz">{t("result.retake")}</Link>
-      <Link href="/settings">{t("settings.link")}</Link>
+      <section className="flex flex-col gap-gutter-md">
+        <Typography as="h2" variant="display" size="md">
+          {t("result.palette")}
+        </Typography>
+        <Swatches colors={profile.palette} />
+      </section>
+      <section className="flex flex-col gap-gutter-md">
+        <Typography as="h2" variant="display" size="md">
+          {t("result.avoid")}
+        </Typography>
+        <Swatches colors={profile.avoid} />
+      </section>
+      <div className="flex flex-col gap-gutter-sm">
+        <Button variant="with-icon" icon={<Icon name="store" />} disabled>
+          {t("result.shop")} ({t("result.shopSoon")})
+        </Button>
+        <Button variant="secondary" href="/selfie">
+          {t("result.retakeSelfie")}
+        </Button>
+        <Button variant="secondary" href="/quiz">
+          {t("result.retake")}
+        </Button>
+        <Button variant="secondary" href="/settings">
+          {t("settings.link")}
+        </Button>
+      </div>
       <ProfileManager
         key={`${profile.id}:${profile.season}:${profile.nickname}`}
         active={profile}

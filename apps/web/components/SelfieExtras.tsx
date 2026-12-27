@@ -7,6 +7,10 @@ import { useLanguage, useT } from "@/lib/i18n/language";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { seasonName } from "@/lib/season-name";
 import type { Capture } from "@/lib/selfie/capture";
+import { Button } from "./ui/Button";
+import { Card } from "./ui/Card";
+import { Chip } from "./ui/Chip";
+import { Typography } from "./ui/Typography";
 
 type Profile = components["schemas"]["ProfileOut"];
 type Extras = components["schemas"]["SelfieExtras"];
@@ -90,109 +94,160 @@ export function SelfieExtras({
   }
 
   return (
-    <div data-testid="selfie-extras">
+    <div data-testid="selfie-extras" className="flex flex-col gap-gutter-md">
       {capture && (
-        <figure data-testid="selfie-photo" className="relative inline-block">
+        <figure
+          data-testid="selfie-photo"
+          className="relative flex flex-col gap-gutter-xs"
+        >
           {/* A blob URL of the on-device photo: next/image cannot optimize it. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={capture.url}
             alt={t("extras.photoAlt")}
-            className="max-h-80 w-auto"
+            className="max-h-80 w-auto self-start rounded-base border"
           />
           {capture.dots.map((dot) => (
             <span
               key={dot.feature}
               data-testid={`dot-${dot.feature}`}
               title={t(`extras.dot.${dot.feature}` as MessageKey)}
-              className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-black"
+              className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface-container-lowest bg-primary"
               style={{ left: `${dot.x * 100}%`, top: `${dot.y * 100}%` }}
             />
           ))}
-          <figcaption>{t("extras.photoNote")}</figcaption>
+          <Typography
+            as="figcaption"
+            variant="body"
+            size="md"
+            className="text-on-surface-variant"
+          >
+            {t("extras.photoNote")}
+          </Typography>
         </figure>
       )}
-      <h3>{t("extras.swatches")}</h3>
-      <ul className="flex flex-wrap gap-4">
+      <Typography as="h3" variant="display" size="sm">
+        {t("extras.swatches")}
+      </Typography>
+      <ul className="flex flex-wrap gap-gutter-sm">
         {swatches.map(({ feature, color }) => (
-          <li key={feature} className="flex items-center gap-2">
-            <span
-              data-testid={`swatch-${feature}`}
-              role="img"
-              aria-label={t(`extras.dot.${feature}` as MessageKey)}
-              title={color}
-              className="block h-10 w-10 rounded-full border"
-              style={{ backgroundColor: color }}
-            />
-            {t(`extras.dot.${feature}` as MessageKey)}
+          <li key={feature}>
+            <Chip
+              variant="with-icon"
+              icon={
+                <span
+                  data-testid={`swatch-${feature}`}
+                  role="img"
+                  aria-label={t(`extras.dot.${feature}` as MessageKey)}
+                  title={color}
+                  className="block h-6 w-6 rounded-full border"
+                  style={{ backgroundColor: color }}
+                />
+              }
+            >
+              {t(`extras.dot.${feature}` as MessageKey)}
+              <span className="font-mono tabular-nums text-on-surface-variant">
+                {color}
+              </span>
+            </Chip>
           </li>
         ))}
       </ul>
       {selfie.skipped.map(({ feature, reason }) => (
-        <p key={feature} data-testid={`skipped-${feature}`}>
-          {reason === "missing"
-            ? t(`extras.missing.${feature}` as MessageKey)
-            : t(`extras.skipped.${feature}` as MessageKey)}{" "}
+        <Typography
+          key={feature}
+          variant="body"
+          size="md"
+          className="flex flex-col items-start gap-gutter-sm text-on-surface-variant"
+          data-testid={`skipped-${feature}`}
+        >
+          <span>
+            {reason === "missing"
+              ? t(`extras.missing.${feature}` as MessageKey)
+              : t(`extras.skipped.${feature}` as MessageKey)}
+          </span>
           {reason !== "missing" && (
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               data-testid={`include-${feature}`}
               onClick={() => void includeFeature(feature)}
             >
               {t("extras.useIt")}
-            </button>
+            </Button>
           )}
-        </p>
+        </Typography>
       ))}
       {choice && (
-        <div>
-          <p>{t("choice.hint")}</p>
+        <div className="flex flex-col gap-gutter-sm">
+          <Typography variant="body" size="md">
+            {t("choice.hint")}
+          </Typography>
           {choice.candidates.map((c) => (
-            <button
+            <Card
               key={c.season}
-              type="button"
+              variant="action"
               data-testid={`pick-${c.season}`}
               onClick={() => void pick(c.season)}
             >
-              {seasonName(c, language)}
-            </button>
+              <Typography as="span" variant="display" size="sm">
+                {seasonName(c, language)}
+              </Typography>
+            </Card>
           ))}
         </div>
       )}
-      <h3>{t("extras.metal.title")}</h3>
+      <Typography as="h3" variant="display" size="sm">
+        {t("extras.metal.title")}
+      </Typography>
       <div
-        className="flex gap-4"
+        className="grid grid-cols-2 gap-gutter-sm"
         role="group"
         aria-label={t("extras.metal.title")}
       >
         {(["gold", "silver"] as const).map((metal) => (
-          <button
+          <Card
             key={metal}
-            type="button"
+            variant="interactive-2"
             data-testid={`metal-${metal}`}
-            aria-pressed={selfie.gold_silver === metal}
+            selected={selfie.gold_silver === metal}
             onClick={() => void answer(metal)}
-            className="flex flex-col items-center gap-1 rounded border p-2 aria-pressed:ring-2"
+            className="flex flex-col items-center gap-gutter-sm"
           >
             <span
-              className="flex h-20 w-20 items-center justify-center"
+              className="flex aspect-square w-full items-center justify-center rounded-sm"
               style={{ backgroundColor: METALS[metal] }}
             >
               <span
-                className="block h-12 w-12 rounded-full"
+                className="block h-1/2 w-1/2 rounded-full"
                 style={{ backgroundColor: skin }}
               />
             </span>
-            {t(`extras.metal.${metal}`)}
-          </button>
+            <Typography as="span" variant="label">
+              {t(`extras.metal.${metal}`)}
+            </Typography>
+          </Card>
         ))}
       </div>
       {selfie.gold_silver && (
-        <p data-testid="metal-note">
+        <Typography
+          variant="body"
+          size="md"
+          className="text-on-surface-variant"
+          data-testid="metal-note"
+        >
           {t(`extras.metal.note.${selfie.gold_silver}`)}
-        </p>
+        </Typography>
       )}
-      {failed && <p role="alert">{t("common.error")}</p>}
+      {failed && (
+        <Typography
+          variant="body"
+          size="md"
+          role="alert"
+          className="text-error"
+        >
+          {t("common.error")}
+        </Typography>
+      )}
     </div>
   );
 }

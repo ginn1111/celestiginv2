@@ -3,7 +3,7 @@ import { SelfieCheck } from "@/components/SelfieCheck";
 
 export default function SelfiePage() {
   return (
-    <main>
+    <main className="flex flex-col gap-gutter-lg">
       <LanguageSwitch />
       <SelfieCheck />
     </main>

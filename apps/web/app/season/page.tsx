@@ -3,7 +3,7 @@ import { SeasonResult } from "@/components/SeasonResult";
 
 export default function SeasonPage() {
   return (
-    <main>
+    <main className="flex flex-col gap-gutter-lg">
       <LanguageSwitch />
       <SeasonResult />
     </main>

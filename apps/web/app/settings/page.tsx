@@ -3,7 +3,7 @@ import { Settings } from "@/components/Settings";
 
 export default function SettingsPage() {
   return (
-    <main>
+    <main className="flex flex-col gap-gutter-lg">
       <LanguageSwitch />
       <Settings />
     </main>

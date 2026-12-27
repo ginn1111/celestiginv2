@@ -7,6 +7,11 @@ import type { components } from "@/lib/api/schema";
 import { useLanguage, useT } from "@/lib/i18n/language";
 import { QUIZ_QUESTIONS, type QuizAnswers } from "@/lib/quiz";
 import { seasonName } from "@/lib/season-name";
+import { Button } from "./ui/Button";
+import { Card } from "./ui/Card";
+import { Chip } from "./ui/Chip";
+import { Icon } from "./ui/Icon";
+import { Typography } from "./ui/Typography";
 
 type Candidate = components["schemas"]["SeasonName"];
 
@@ -45,13 +50,17 @@ export function Quiz() {
 
   if (candidates) {
     return (
-      <section>
-        <h1>{t("choice.title")}</h1>
-        <p>{t("choice.hint")}</p>
+      <section className="flex flex-col gap-gutter-md">
+        <Typography as="h1" variant="display">
+          {t("choice.title")}
+        </Typography>
+        <Typography variant="body" className="text-on-surface-variant">
+          {t("choice.hint")}
+        </Typography>
         {candidates.map((c) => (
-          <button
+          <Card
             key={c.season}
-            type="button"
+            variant="action"
             disabled={busy}
             data-testid={`pick-${c.season}`}
             onClick={() =>
@@ -62,16 +71,28 @@ export function Quiz() {
               )
             }
           >
-            {seasonName(c, language)}
-          </button>
+            <Typography as="span" variant="display" size="sm">
+              {seasonName(c, language)}
+            </Typography>
+          </Card>
         ))}
-        {failed && <p role="alert">{t("common.error")}</p>}
+        {failed && (
+          <Typography
+            variant="body"
+            size="md"
+            role="alert"
+            className="text-error"
+          >
+            {t("common.error")}
+          </Typography>
+        )}
       </section>
     );
   }
 
   return (
     <form
+      className="flex flex-col gap-gutter-xl"
       onSubmit={(event) => {
         event.preventDefault();
         if (!complete) return;
@@ -80,15 +101,31 @@ export function Quiz() {
         );
       }}
     >
-      <h1>{t("quiz.title")}</h1>
-      {selfieUnavailable && <p role="note">{t("selfie.unavailable")}</p>}
+      <Typography as="h1" variant="display">
+        {t("quiz.title")}
+      </Typography>
+      {selfieUnavailable && (
+        <Card>
+          <Typography variant="body" size="md" role="note">
+            {t("selfie.unavailable")}
+          </Typography>
+        </Card>
+      )}
       {QUIZ_QUESTIONS.map((q) => (
-        <fieldset key={q.id}>
-          <legend>{t(q.question)}</legend>
-          {q.options.map((option) => (
-            <label key={option.value}>
-              <input
-                type="radio"
+        <fieldset key={q.id} className="flex flex-col gap-gutter-md">
+          <Typography
+            as="legend"
+            variant="display"
+            size="sm"
+            className="mb-gutter-md"
+          >
+            {t(q.question)}
+          </Typography>
+          <div className="flex flex-wrap gap-gutter-sm">
+            {q.options.map((option) => (
+              <Chip
+                key={option.value}
+                variant="input"
                 name={q.id}
                 value={option.value}
                 data-testid={`quiz-${q.id}-${option.value}`}
@@ -96,16 +133,31 @@ export function Quiz() {
                 onChange={() =>
                   setAnswers((prev) => ({ ...prev, [q.id]: option.value }))
                 }
-              />
-              {t(option.label)}
-            </label>
-          ))}
+              >
+                {t(option.label)}
+              </Chip>
+            ))}
+          </div>
         </fieldset>
       ))}
-      <button type="submit" disabled={!complete || busy}>
+      <Button
+        type="submit"
+        variant="with-icon"
+        icon={<Icon name="check" />}
+        disabled={!complete || busy}
+      >
         {t("quiz.submit")}
-      </button>
-      {failed && <p role="alert">{t("common.error")}</p>}
+      </Button>
+      {failed && (
+        <Typography
+          variant="body"
+          size="md"
+          role="alert"
+          className="text-error"
+        >
+          {t("common.error")}
+        </Typography>
+      )}
     </form>
   );
 }

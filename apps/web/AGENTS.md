@@ -1,3 +1,5 @@
+UI work in `apps/web`: read `/DESIGN.md` first and build from `components/ui/` and the theme utilities in `app/globals.css`; no raw hex or ad-hoc sizes.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

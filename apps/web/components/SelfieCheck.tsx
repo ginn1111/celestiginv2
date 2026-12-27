@@ -20,8 +20,19 @@ import {
   loadFaceFinder,
   type FaceFinder,
 } from "@/lib/selfie/face-finder";
+import { Button, buttonStyle } from "./ui/Button";
+import { Card } from "./ui/Card";
+import { Icon } from "./ui/Icon";
+import { Typography } from "./ui/Typography";
 
 type Candidate = components["schemas"]["SeasonName"];
+
+// A file input wrapped in a label that looks like a Button; the native input stays reachable.
+const PHOTO_LABEL = (variant: "with-icon" | "secondary") =>
+  buttonStyle(
+    variant,
+    "cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary",
+  );
 
 type Step =
   | { name: "checking" }
@@ -138,9 +149,11 @@ export function SelfieCheck() {
 
   const photoInputs = (
     <>
-      <label>
+      <label className={PHOTO_LABEL("with-icon")}>
+        <Icon name="camera" />
         <span>{t("selfie.takePhoto")}</span>
         <input
+          className="sr-only"
           type="file"
           accept="image/*"
           capture="user"
@@ -152,9 +165,11 @@ export function SelfieCheck() {
           }}
         />
       </label>
-      <label>
+      <label className={PHOTO_LABEL("secondary")}>
+        <Icon name="upload" />
         <span>{t("selfie.upload")}</span>
         <input
+          className="sr-only"
           type="file"
           accept="image/*"
           data-testid="selfie-upload"
@@ -169,57 +184,103 @@ export function SelfieCheck() {
   );
 
   return (
-    <section>
-      <h1>{t("selfie.title")}</h1>
-      {step.name === "checking" && <p>{t("common.loading")}</p>}
+    <section className="flex flex-col gap-gutter-md">
+      <Typography as="h1" variant="display">
+        {t("selfie.title")}
+      </Typography>
+      {step.name === "checking" && (
+        <Typography variant="body">{t("common.loading")}</Typography>
+      )}
       {step.name === "consent" && (
         <>
-          <p data-testid="selfie-consent">{t("selfie.consent")}</p>
-          <button type="button" onClick={() => void agree()}>
+          <Card>
+            <Typography variant="body" data-testid="selfie-consent">
+              {t("selfie.consent")}
+            </Typography>
+          </Card>
+          <Button
+            variant="with-icon"
+            icon={<Icon name="check" />}
+            onClick={() => void agree()}
+          >
             {t("selfie.consentAgree")}
-          </button>
+          </Button>
         </>
       )}
       {step.name === "tips" && (
         <>
-          <h2>{t("selfie.tipsTitle")}</h2>
-          <ul>
-            <li>{t("selfie.tipDaylight")}</li>
-            <li>{t("selfie.tipNoFilter")}</li>
-            <li>{t("selfie.tipBareFace")}</li>
-          </ul>
+          <Typography as="h2" variant="display" size="md">
+            {t("selfie.tipsTitle")}
+          </Typography>
+          <Card>
+            <ul className="flex flex-col gap-gutter-sm text-body-md">
+              {(
+                [
+                  "selfie.tipDaylight",
+                  "selfie.tipNoFilter",
+                  "selfie.tipBareFace",
+                ] as const
+              ).map((tip) => (
+                <li key={tip} className="flex items-start gap-gutter-sm">
+                  <span className="text-success">
+                    <Icon name="check" />
+                  </span>
+                  {t(tip)}
+                </li>
+              ))}
+            </ul>
+          </Card>
           {photoInputs}
         </>
       )}
       {step.name === "analyzing" && (
-        <p role="status">{t("selfie.analyzing")}</p>
+        <Typography variant="body" role="status">
+          {t("selfie.analyzing")}
+        </Typography>
       )}
       {step.name === "rejected" && (
         <>
-          <p role="alert" data-testid="selfie-reject">
+          <Typography
+            variant="body"
+            role="alert"
+            className="rounded-base bg-error-container p-gutter-md text-on-error-container"
+            data-testid="selfie-reject"
+          >
             {t(`selfie.reject.${step.reason}` as MessageKey)}
-          </p>
-          <h2>{t("selfie.retake")}</h2>
+          </Typography>
+          <Typography as="h2" variant="display" size="md">
+            {t("selfie.retake")}
+          </Typography>
           {photoInputs}
         </>
       )}
       {step.name === "choice" && (
         <>
-          <h2>{t("choice.title")}</h2>
-          <p>{t("choice.hint")}</p>
+          <Typography as="h2" variant="display" size="md">
+            {t("choice.title")}
+          </Typography>
+          <Typography variant="body" className="text-on-surface-variant">
+            {t("choice.hint")}
+          </Typography>
           {step.candidates.map((c) => (
-            <button
+            <Card
               key={c.season}
-              type="button"
+              variant="action"
               data-testid={`pick-${c.season}`}
               onClick={() => void pick(step.sample, c.season)}
             >
-              {seasonName(c, language)}
-            </button>
+              <Typography as="span" variant="display" size="sm">
+                {seasonName(c, language)}
+              </Typography>
+            </Card>
           ))}
         </>
       )}
-      {step.name === "failed" && <p role="alert">{t("common.error")}</p>}
+      {step.name === "failed" && (
+        <Typography variant="body" role="alert" className="text-error">
+          {t("common.error")}
+        </Typography>
+      )}
     </section>
   );
 }
