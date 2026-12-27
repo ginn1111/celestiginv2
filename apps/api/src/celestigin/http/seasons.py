@@ -9,11 +9,22 @@ from celestigin.profile import SEASON_TABLE
 router = APIRouter(prefix="/api/seasons", tags=["seasons"])
 
 
+class SeasonListEntry(SeasonName):
+    """A Season with its names and its key color: the first color of its Palette."""
+
+    key_hex: str
+
+
 class SeasonList(BaseModel):
-    seasons: list[SeasonName]
+    seasons: list[SeasonListEntry]
 
 
 @router.get("")
 def seasons() -> SeasonList:
-    """Every Season with its English and Vietnamese name, in Season table order."""
-    return SeasonList(seasons=[season_name(entry) for entry in SEASON_TABLE.values()])
+    """Every Season with its English and Vietnamese name and key color, in Season table order."""
+    return SeasonList(
+        seasons=[
+            SeasonListEntry(**season_name(entry).model_dump(), key_hex=entry.palette[0].hex)
+            for entry in SEASON_TABLE.values()
+        ]
+    )

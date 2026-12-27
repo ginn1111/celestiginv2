@@ -255,7 +255,7 @@ export interface paths {
         };
         /**
          * Seasons
-         * @description Every Season with its English and Vietnamese name, in Season table order.
+         * @description Every Season with its English and Vietnamese name and key color, in Season table order.
          */
         get: operations["seasons_api_seasons_get"];
         put?: never;
@@ -564,7 +564,20 @@ export interface components {
         /** SeasonList */
         SeasonList: {
             /** Seasons */
-            seasons: components["schemas"]["SeasonName"][];
+            seasons: components["schemas"]["SeasonListEntry"][];
+        };
+        /**
+         * SeasonListEntry
+         * @description A Season with its names and its key color: the first color of its Palette.
+         */
+        SeasonListEntry: {
+            season: components["schemas"]["Season"];
+            /** Name En */
+            name_en: string;
+            /** Name Vi */
+            name_vi: string;
+            /** Key Hex */
+            key_hex: string;
         };
         /** SeasonName */
         SeasonName: {

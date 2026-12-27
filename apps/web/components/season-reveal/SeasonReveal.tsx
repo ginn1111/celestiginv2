@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/Button";
 import { Typography } from "@/components/ui/Typography";
 import type { components } from "@/lib/api/schema";
 import { useLanguage, useT } from "@/lib/i18n/language";
-import { seasonName, type SeasonEntry } from "@/lib/season-name";
+import { seasonName } from "@/lib/season-name";
 import "./season-reveal.css";
 import { WeatherLayer } from "./WeatherLayer";
-import { seasonFamily, WEATHERS } from "./weather";
+import { seasonFamily } from "./weather";
 
 type Profile = components["schemas"]["ProfileOut"];
 
@@ -24,11 +24,8 @@ const REDUCED_MS = 3000;
 
 const vars = (o: Record<string, string | number>) => o as CSSProperties;
 
-/** The reel carries no Palette data for other Seasons, so a card takes its family's weather tint. */
-function reelColor(season: SeasonEntry, index: number): string {
-  const colors = WEATHERS[seasonFamily(season.season)].colors;
-  return colors[index % 3];
-}
+/** A reel card: a Season, its names and its key color, as `GET /api/seasons` serves them. */
+type ReelSeason = components["schemas"]["SeasonListEntry"];
 
 export function SeasonReveal({
   profile,
@@ -36,7 +33,7 @@ export function SeasonReveal({
   onDone,
 }: {
   profile: Profile;
-  seasons: SeasonEntry[];
+  seasons: ReelSeason[];
   onDone: () => void;
 }) {
   const t = useT();
@@ -90,10 +87,7 @@ export function SeasonReveal({
                   key={`${s.season}-${i}`}
                   className="season-reveal-mini"
                   style={{
-                    background:
-                      i === landing
-                        ? cardColor
-                        : reelColor(s, i % seasons.length),
+                    background: i === landing ? cardColor : s.key_hex,
                   }}
                 >
                   {seasonName(s, language)}

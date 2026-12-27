@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { useLanguage, useT } from "@/lib/i18n/language";
-import { seasonName, type SeasonEntry } from "@/lib/season-name";
+import { seasonName } from "@/lib/season-name";
 import { clearCapture, peekCapture } from "@/lib/selfie/capture";
 import { Breakdown } from "./Breakdown";
 import { ProfileManager } from "./ProfileManager";
@@ -49,7 +49,7 @@ export function SeasonResult() {
   // Set by a "Looks right" tap only, so the Season reveal never plays on page load.
   const [reveal, setReveal] = useState<{
     profile: Profile;
-    seasons: SeasonEntry[];
+    seasons: components["schemas"]["SeasonListEntry"][];
   } | null>(null);
   // The selfie photo lives in memory only, and only while this page is shown.
   const [capture] = useState(peekCapture);

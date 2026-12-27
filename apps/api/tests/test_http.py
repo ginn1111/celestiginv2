@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from celestigin.http.app import create_app
+from celestigin.profile import SEASON_TABLE, Season
 
 
 def test_health_reports_ok() -> None:
@@ -31,3 +32,5 @@ def test_seasons_lists_the_twelve_with_both_names() -> None:
     assert len(seasons) == 12
     soft_autumn = next(s for s in seasons if s["season"] == "soft_autumn")
     assert (soft_autumn["name_en"], soft_autumn["name_vi"]) == ("Soft Autumn", "Thu Dịu")
+    assert soft_autumn["key_hex"] == SEASON_TABLE[Season.SOFT_AUTUMN].palette[0].hex
+    assert len({s["key_hex"] for s in seasons}) == 12, "two Seasons share a key color"

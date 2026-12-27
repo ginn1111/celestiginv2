@@ -714,7 +714,7 @@
           "seasons"
         ],
         "summary": "Seasons",
-        "description": "Every Season with its English and Vietnamese name, in Season table order.",
+        "description": "Every Season with its English and Vietnamese name and key color, in Season table order.",
         "operationId": "seasons_api_seasons_get",
         "responses": {
           "200": {
@@ -1525,7 +1525,7 @@
         "properties": {
           "seasons": {
             "items": {
-              "$ref": "#/components/schemas/SeasonName"
+              "$ref": "#/components/schemas/SeasonListEntry"
             },
             "type": "array",
             "title": "Seasons"
@@ -1536,6 +1536,34 @@
           "seasons"
         ],
         "title": "SeasonList"
+      },
+      "SeasonListEntry": {
+        "properties": {
+          "season": {
+            "$ref": "#/components/schemas/Season"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "name_vi": {
+            "type": "string",
+            "title": "Name Vi"
+          },
+          "key_hex": {
+            "type": "string",
+            "title": "Key Hex"
+          }
+        },
+        "type": "object",
+        "required": [
+          "season",
+          "name_en",
+          "name_vi",
+          "key_hex"
+        ],
+        "title": "SeasonListEntry",
+        "description": "A Season with its names and its key color: the first color of its Palette."
       },
       "SeasonName": {
         "properties": {
