@@ -20,6 +20,11 @@ export const messages = {
     "selfie.tipBareFace": "Để mặt mộc, vén tóc khỏi trán và nhìn thẳng.",
     "selfie.takePhoto": "Chụp ảnh",
     "selfie.upload": "Chọn ảnh từ thư viện",
+    "selfie.shutter": "Chụp",
+    "selfie.cameraPreview": "Xem trước camera trước",
+    "selfie.cameraStarting": "Đang mở camera…",
+    "selfie.cameraBlocked":
+      "Không mở được camera. Hãy cho phép truy cập camera trong trình duyệt, hoặc chọn ảnh từ thư viện.",
     "selfie.analyzing": "Đang phân tích ảnh ngay trên điện thoại…",
     "selfie.retake": "Chụp lại",
     "selfie.reject.too_dark":
@@ -155,6 +160,11 @@ export const messages = {
       "Go bare-faced, push hair off your forehead and look straight ahead.",
     "selfie.takePhoto": "Take a photo",
     "selfie.upload": "Choose from gallery",
+    "selfie.shutter": "Capture",
+    "selfie.cameraPreview": "Front camera preview",
+    "selfie.cameraStarting": "Opening the camera…",
+    "selfie.cameraBlocked":
+      "The camera could not open. Allow camera access in your browser, or choose a photo from your gallery.",
     "selfie.analyzing": "Analyzing the photo on your phone…",
     "selfie.retake": "Retake",
     "selfie.reject.too_dark":

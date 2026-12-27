@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { useLanguage, useT } from "@/lib/i18n/language";
@@ -20,6 +20,7 @@ import {
   loadFaceFinder,
   type FaceFinder,
 } from "@/lib/selfie/face-finder";
+import { CameraView, canUseLiveCamera } from "./CameraView";
 import { Button, buttonStyle } from "./ui/Button";
 import { Card } from "./ui/Card";
 import { Icon } from "./ui/Icon";
@@ -34,10 +35,14 @@ const PHOTO_LABEL = (variant: "with-icon" | "secondary") =>
     "cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary",
   );
 
+// Camera support does not change while the page is open.
+const noChange = () => () => undefined;
+
 type Step =
   | { name: "checking" }
   | { name: "consent" }
   | { name: "tips" }
+  | { name: "camera" }
   | { name: "analyzing" }
   | { name: "rejected"; reason: Rejection }
   | { name: "choice"; candidates: Candidate[]; sample: ColorSample }
@@ -51,6 +56,14 @@ export function SelfieCheck() {
   const router = useRouter();
   const [step, setStep] = useState<Step>({ name: "checking" });
   const finder = useRef<Promise<FaceFinder> | null>(null);
+  // Live preview where the browser allows it. Elsewhere (insecure page, some in-app browsers)
+  // "Take a photo" is a file input with `capture`, which opens the phone's own camera app.
+  const liveCamera = useSyncExternalStore(
+    noChange,
+    canUseLiveCamera,
+    () => false,
+  );
+  const [cameraBlocked, setCameraBlocked] = useState(false);
 
   useEffect(() => {
     // Starts only now, after "Use a selfie" was tapped.
@@ -118,7 +131,7 @@ export function SelfieCheck() {
     }
   }
 
-  async function analyze(file: File) {
+  async function analyze(file: Blob) {
     setStep({ name: "analyzing" });
     try {
       const faceFinder = await finder.current;
@@ -149,22 +162,44 @@ export function SelfieCheck() {
 
   const photoInputs = (
     <>
-      <label className={PHOTO_LABEL("with-icon")}>
-        <Icon name="camera" />
-        <span>{t("selfie.takePhoto")}</span>
-        <input
-          className="sr-only"
-          type="file"
-          accept="image/*"
-          capture="user"
+      {cameraBlocked && (
+        <Typography
+          variant="body"
+          size="md"
+          role="alert"
+          data-testid="selfie-camera-blocked"
+          className="rounded-base bg-surface-container p-gutter-md"
+        >
+          {t("selfie.cameraBlocked")}
+        </Typography>
+      )}
+      {liveCamera && !cameraBlocked ? (
+        <Button
+          variant="with-icon"
+          icon={<Icon name="camera" />}
           data-testid="selfie-camera"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void analyze(file);
-            e.target.value = "";
-          }}
-        />
-      </label>
+          onClick={() => setStep({ name: "camera" })}
+        >
+          {t("selfie.takePhoto")}
+        </Button>
+      ) : (
+        <label className={PHOTO_LABEL("with-icon")}>
+          <Icon name="camera" />
+          <span>{t("selfie.takePhoto")}</span>
+          <input
+            className="sr-only"
+            type="file"
+            accept="image/*"
+            capture="user"
+            data-testid="selfie-camera"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void analyze(file);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      )}
       <label className={PHOTO_LABEL("secondary")}>
         <Icon name="upload" />
         <span>{t("selfie.upload")}</span>
@@ -232,6 +267,16 @@ export function SelfieCheck() {
           </Card>
           {photoInputs}
         </>
+      )}
+      {step.name === "camera" && (
+        <CameraView
+          onShot={(photo) => void analyze(photo)}
+          onCancel={() => setStep({ name: "tips" })}
+          onUnavailable={() => {
+            setCameraBlocked(true);
+            setStep({ name: "tips" });
+          }}
+        />
       )}
       {step.name === "analyzing" && (
         <Typography variant="body" role="status">

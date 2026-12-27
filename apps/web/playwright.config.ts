@@ -17,7 +17,28 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     trace: "retain-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
+      testIgnore: /camera\.spec\.ts/,
+    },
+    {
+      // Chromium's fake camera: a moving test pattern, granted without a prompt.
+      name: "chromium-camera",
+      testMatch: /camera\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        permissions: ["camera"],
+        launchOptions: {
+          args: [
+            "--use-fake-device-for-media-stream",
+            "--use-fake-ui-for-media-stream",
+          ],
+        },
+      },
+    },
+  ],
   webServer: [
     {
       // Migrates the database, then serves the real API. Each test uses a fresh
