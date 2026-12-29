@@ -20,7 +20,7 @@
   animation: sr-rise 220ms ease-out calc(300ms + var(--i) * 450ms) both;
 }
 .sr-reading {
-  @apply font-mono text-label-sm text-secondary;
+  @apply text-label-sm tabular-nums text-secondary;
   animation: sr-rise 150ms ease-out calc(1100ms + var(--i) * 450ms) both;
 }
 .sr-track {

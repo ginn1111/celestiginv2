@@ -1,23 +1,19 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Space_Grotesk, Space_Mono } from "next/font/google";
+import { Be_Vietnam_Pro, Noto_Serif_Display } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
 // Self-hosted at build time by next/font; the browser never calls Google Fonts.
-const spaceGrotesk = Space_Grotesk({
+const notoSerifDisplay = Noto_Serif_Display({
   subsets: ["latin", "latin-ext", "vietnamese"],
-  variable: "--font-space-grotesk",
+  style: ["normal", "italic"],
+  variable: "--font-noto-serif-display",
   display: "swap",
 });
-const instrumentSans = Instrument_Sans({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-instrument-sans",
-  display: "swap",
-});
-const spaceMono = Space_Mono({
+const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["latin", "latin-ext", "vietnamese"],
-  weight: ["400", "700"],
-  variable: "--font-space-mono",
+  weight: ["400", "500", "600"],
+  variable: "--font-be-vietnam-pro",
   display: "swap",
 });
 
@@ -30,11 +26,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="vi"
-      className={`${spaceGrotesk.variable} ${instrumentSans.variable} ${spaceMono.variable}`}
+      className={`${notoSerifDisplay.variable} ${beVietnamPro.variable}`}
     >
-      <body>
-        <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-gutter-lg px-page-margin py-gutter-lg">
-          <SiteHeader />
+      <body className="flex min-h-dvh flex-col">
+        <SiteHeader />
+        <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-page-margin py-gutter-lg md:px-gutter-xl md:py-section">
           {children}
         </div>
       </body>

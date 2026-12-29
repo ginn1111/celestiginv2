@@ -52,10 +52,10 @@ function SliderRow({ slider }: { slider: Slider }) {
         <div
           role="img"
           aria-label={`${t(`axis.${slider.axis}`)}: ${slider.position.toFixed(2)}`}
-          className="relative h-1 flex-1 rounded-full bg-surface-container-highest"
+          className="relative h-px flex-1 bg-outline"
         >
           <span
-            className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface-container-lowest bg-primary"
+            className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface-container-lowest bg-secondary"
             style={{ left: `${percent}%` }}
           />
         </div>

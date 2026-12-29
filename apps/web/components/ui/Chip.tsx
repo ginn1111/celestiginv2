@@ -5,7 +5,7 @@ import type {
 } from "react";
 
 const BASE =
-  "inline-flex min-h-8 items-center gap-gutter-sm rounded-full border border-outline-variant px-gutter-md py-gutter-xs text-label-sm transition-colors ease-state";
+  "inline-flex min-h-10 items-center gap-gutter-sm rounded-base border px-gutter-md py-gutter-xs text-label-sm transition-colors ease-state";
 
 type ActionProps = {
   variant: "action";
@@ -39,7 +39,7 @@ export function Chip(props: ActionProps | InputProps | IconProps) {
     return (
       <button
         type={type}
-        className={`${BASE} bg-surface-container-lowest text-on-surface hover:bg-surface-container aria-[current=true]:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-on-primary ${extra}`.trim()}
+        className={`${BASE} border-outline bg-surface-container-lowest text-on-surface hover:border-primary aria-[current=true]:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-on-primary ${extra}`.trim()}
         {...rest}
       >
         {children}
@@ -50,7 +50,7 @@ export function Chip(props: ActionProps | InputProps | IconProps) {
     const { variant, className, children, type = "radio", ...rest } = props;
     return (
       <label
-        className={`${BASE} relative cursor-pointer bg-surface-container-lowest text-body-md normal-case hover:bg-surface-container has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${extra}`.trim()}
+        className={`${BASE} relative min-h-11 cursor-pointer border-outline bg-surface-container-lowest text-body-md normal-case hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${extra}`.trim()}
       >
         <input
           type={type}
@@ -63,7 +63,7 @@ export function Chip(props: ActionProps | InputProps | IconProps) {
   }
   return (
     <span
-      className={`${BASE} bg-surface-container-low text-on-surface ${extra}`.trim()}
+      className={`${BASE} border-outline-variant bg-surface-container-low text-on-surface ${extra}`.trim()}
     >
       {props.icon}
       {props.children}

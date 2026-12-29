@@ -119,7 +119,7 @@ export function Quiz() {
           <Typography
             as="legend"
             variant="display"
-            size="sm"
+            size="md"
             className="mb-gutter-md"
           >
             {t(q.question)}
@@ -151,7 +151,7 @@ export function Quiz() {
           aria-live="polite"
           className="text-on-surface-variant"
         >
-          <span className="font-mono tabular-nums text-on-surface">
+          <span className="tabular-nums text-on-surface">
             {answered}/{QUIZ_QUESTIONS.length}
           </span>{" "}
           {t("quiz.answered")}

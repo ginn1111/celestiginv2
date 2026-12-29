@@ -146,7 +146,7 @@ export function SelfieExtras({
               }
             >
               {t(`extras.dot.${feature}` as MessageKey)}
-              <span className="font-mono tabular-nums text-on-surface-variant">
+              <span className="tabular-nums text-on-surface-variant">
                 {color}
               </span>
             </Chip>

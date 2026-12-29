@@ -11,18 +11,20 @@ import { LanguageSwitch } from "./LanguageSwitch";
 export function SiteHeader() {
   const home = usePathname() === "/";
   return (
-    <header className="flex min-h-11 items-center justify-between gap-gutter-md">
-      {home ? (
-        <span />
-      ) : (
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center font-display text-title-md text-on-surface no-underline"
-        >
-          lumigin
-        </Link>
-      )}
-      <LanguageSwitch />
+    <header className="sticky top-0 z-30 border-b border-outline-variant bg-background/95">
+      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-gutter-md px-page-margin md:px-gutter-xl">
+        {home ? (
+          <span />
+        ) : (
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center font-display text-headline-md text-on-surface no-underline"
+          >
+            lumigin
+          </Link>
+        )}
+        <LanguageSwitch />
+      </div>
     </header>
   );
 }

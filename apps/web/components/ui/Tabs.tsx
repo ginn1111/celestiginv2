@@ -33,7 +33,7 @@ export function Tabs<T extends string>({
           type="button"
           aria-pressed={tab.id === value}
           onClick={() => onChange(tab.id)}
-          className="inline-flex min-h-8 items-center gap-gutter-xs rounded-sm px-gutter-md text-label-lg text-on-surface-variant transition-colors ease-state hover:text-on-surface aria-pressed:bg-primary aria-pressed:text-on-primary"
+          className="inline-flex min-h-9 items-center gap-gutter-xs rounded-sm px-gutter-md text-label-lg uppercase text-on-surface-variant transition-colors ease-state hover:text-on-surface aria-pressed:bg-surface-container-lowest aria-pressed:text-on-surface aria-pressed:ring-1 aria-pressed:ring-outline-variant"
         >
           {variant === "with-icon" && tab.icon}
           {tab.label}

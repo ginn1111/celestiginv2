@@ -80,7 +80,7 @@ export function SeasonReveal({
                   <div className="sr-track" aria-hidden="true">
                     <i />
                   </div>
-                  <div className="flex justify-between font-mono text-label-sm text-on-surface-variant">
+                  <div className="flex justify-between text-label-sm tabular-nums text-on-surface-variant">
                     <span>{t(`end.${left}`)}</span>
                     <span>{t(`end.${right}`)}</span>
                   </div>

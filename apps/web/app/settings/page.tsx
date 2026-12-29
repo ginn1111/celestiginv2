@@ -2,7 +2,7 @@ import { Settings } from "@/components/Settings";
 
 export default function SettingsPage() {
   return (
-    <main className="flex flex-col gap-gutter-lg">
+    <main className="mx-auto flex w-full max-w-md flex-col gap-gutter-lg">
       <Settings />
     </main>
   );

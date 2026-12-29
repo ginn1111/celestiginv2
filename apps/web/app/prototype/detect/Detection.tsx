@@ -54,13 +54,21 @@ function Fan() {
         )}
       </div>
     );
+  const last = seasons.length - 1;
+  const step = (by: number) =>
+    select((index + by + seasons.length) % seasons.length);
   return (
-    <section aria-label={t("detect.browse")} className="border-y py-gutter-md">
-      <div className="flex justify-between text-secondary">
-        <Typography variant="label" mono>
-          {t("detect.browse")}
-        </Typography>
-        <Typography variant="label" mono>
+    <section
+      aria-label={t("detect.browse")}
+      className="flex flex-col gap-gutter-md rounded-base border border-outline-variant bg-surface-container-lowest p-gutter-md"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") step(-1);
+        if (e.key === "ArrowRight") step(1);
+      }}
+    >
+      <div className="flex justify-between">
+        <Typography variant="label">{t("detect.browse")}</Typography>
+        <Typography variant="label" numeric>
           {String(index + 1).padStart(2, "0")} / {seasons.length}
         </Typography>
       </div>
@@ -68,7 +76,9 @@ function Fan() {
         {seasons.map((s, i) => (
           <g
             key={s.season}
-            transform={`rotate(${(i - (seasons.length - 1) / 2) * 14} 200 207)`}
+            transform={`rotate(${(i - last / 2) * 14} 200 207)`}
+            className="cursor-pointer"
+            onClick={() => select(i)}
           >
             <g
               className="origin-[200px_207px] transition-transform duration-200 ease-out"
@@ -77,15 +87,15 @@ function Fan() {
               <path
                 d="M180 43 Q200 40 220 43 L200 207 Z"
                 fill={s.key_hex}
-                stroke="var(--color-surface)"
+                stroke="var(--color-surface-container-lowest)"
+                strokeWidth={1.5}
               />
-              <path d="M184 78H216" stroke="var(--color-surface)" />
               {i === index && (
                 <circle
                   cx="200"
                   cy="60"
-                  r="6"
-                  fill="var(--color-surface)"
+                  r="5"
+                  fill="var(--color-surface-container-lowest)"
                   stroke="var(--color-on-surface)"
                 />
               )}
@@ -95,34 +105,34 @@ function Fan() {
         <circle
           cx="200"
           cy="207"
-          r="14"
-          fill="var(--color-surface)"
+          r="13"
+          fill="var(--color-surface-container-lowest)"
           stroke="var(--color-outline)"
         />
-        <circle cx="200" cy="207" r="5" fill="currentColor" />
+        <circle cx="200" cy="207" r="4" fill="var(--color-on-surface)" />
       </svg>
       <div className="flex items-center justify-between gap-gutter-sm text-center">
         <Button
           variant="icon"
           aria-label={t("detect.prev")}
-          onClick={() => select((index + seasons.length - 1) % seasons.length)}
+          onClick={() => step(-1)}
         >
           <span className="rotate-180">
             <Icon name="arrow" />
           </span>
         </Button>
-        <div aria-live="polite" aria-atomic="true">
-          <Typography variant="display" size="sm">
+        <div aria-live="polite" aria-atomic="true" className="min-w-0">
+          <Typography variant="display" size="md">
             {seasonName(current, language)}
           </Typography>
-          <Typography variant="label" mono className="text-on-surface-variant">
+          <Typography variant="label" numeric>
             {current.key_hex}
           </Typography>
         </div>
         <Button
           variant="icon"
           aria-label={t("detect.next")}
-          onClick={() => select((index + 1) % seasons.length)}
+          onClick={() => step(1)}
         >
           <Icon name="arrow" />
         </Button>
@@ -134,8 +144,8 @@ function Fan() {
 export function Detection() {
   const t = useT();
   return (
-    <main className="flex flex-col gap-gutter-lg">
-      <Typography as="h1" variant="display" className="text-balance">
+    <main className="mx-auto flex w-full max-w-md flex-col gap-gutter-lg">
+      <Typography as="h1" variant="display">
         {t("start.title")}
       </Typography>
       <Fan />

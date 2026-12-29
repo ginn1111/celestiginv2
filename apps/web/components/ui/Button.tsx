@@ -2,16 +2,16 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 const BASE =
-  "inline-flex min-h-11 items-center justify-center gap-gutter-sm rounded-base border text-body-md font-semibold transition-colors ease-state disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-12 items-center justify-center gap-gutter-sm rounded-base border text-center text-label-lg uppercase transition-colors ease-state disabled:cursor-not-allowed disabled:opacity-50";
 
 const VARIANTS = {
   primary:
-    "border-primary bg-primary px-gutter-lg py-gutter-sm text-on-primary hover:bg-primary-container hover:text-on-primary-container",
+    "border-primary bg-primary px-gutter-lg py-gutter-sm text-on-primary hover:border-secondary hover:bg-secondary hover:text-on-secondary",
   "with-icon":
-    "border-primary bg-primary px-gutter-lg py-gutter-sm text-on-primary hover:bg-primary-container hover:text-on-primary-container",
+    "border-primary bg-primary px-gutter-lg py-gutter-sm text-on-primary hover:border-secondary hover:bg-secondary hover:text-on-secondary",
   secondary:
-    "border-outline-variant bg-surface-container-lowest px-gutter-lg py-gutter-sm text-primary hover:bg-surface-container",
-  icon: "w-11 border-outline-variant bg-surface-container-lowest text-primary hover:bg-surface-container",
+    "border-outline bg-transparent px-gutter-lg py-gutter-sm text-on-surface hover:border-primary hover:bg-surface-container-lowest",
+  icon: "w-12 border-outline bg-surface-container-lowest text-on-surface hover:border-primary",
 } as const;
 
 type Variant = keyof typeof VARIANTS;

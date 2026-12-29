@@ -1,14 +1,10 @@
 import { HealthPing } from "@/components/HealthPing";
 import { HomeContent } from "@/components/HomeContent";
-import { Typography } from "@/components/ui/Typography";
 
 export default function Home() {
   return (
-    <main className="flex flex-col gap-gutter-lg">
+    <main className="flex flex-1 flex-col">
       <HealthPing />
-      <Typography as="h1" variant="display">
-        lumigin
-      </Typography>
       <HomeContent />
     </main>
   );

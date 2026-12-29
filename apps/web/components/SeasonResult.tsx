@@ -8,6 +8,7 @@ import { useLanguage, useT } from "@/lib/i18n/language";
 import { seasonName } from "@/lib/season-name";
 import { clearCapture, peekCapture } from "@/lib/selfie/capture";
 import { Breakdown } from "./Breakdown";
+import { DrapeStrip } from "./DrapeStrip";
 import { ProfileManager } from "./ProfileManager";
 import { SeasonReveal } from "./season-reveal/SeasonReveal";
 import { SelfieExtras } from "./SelfieExtras";
@@ -20,19 +21,24 @@ type Swatch = components["schemas"]["Swatch"];
 
 function Swatches({ colors }: { colors: Swatch[] }) {
   return (
-    <ul className="grid grid-cols-4 gap-gutter-sm">
+    <ul className="grid grid-cols-3 gap-x-gutter-sm gap-y-gutter-lg min-[480px]:grid-cols-4 md:grid-cols-6">
       {colors.map((c) => (
-        <li key={c.hex} className="flex flex-col gap-gutter-xs">
+        <li key={c.hex} className="flex min-w-0 flex-col gap-gutter-sm">
           <span
             role="img"
             aria-label={c.name}
             title={`${c.name} ${c.hex}`}
-            className="block aspect-square w-full rounded-sm border"
+            className="block aspect-3/4 w-full rounded-base border border-outline-variant"
             style={{ backgroundColor: c.hex }}
           />
-          <Typography as="span" variant="label" mono>
-            {c.hex}
-          </Typography>
+          <span className="flex min-w-0 flex-col gap-gutter-xs">
+            <Typography as="span" variant="body" size="md" className="truncate">
+              {c.name}
+            </Typography>
+            <Typography as="span" variant="label" numeric>
+              {c.hex}
+            </Typography>
+          </span>
         </li>
       ))}
     </ul>
@@ -97,9 +103,15 @@ export function SeasonResult() {
       {reveal && (
         <SeasonReveal profile={reveal} onDone={() => setReveal(null)} />
       )}
-      <Typography as="h1" variant="display" data-testid="season-name">
-        {seasonName(profile, language)}
-      </Typography>
+      <header className="-mx-page-margin -mt-gutter-lg flex flex-col gap-gutter-lg bg-inverse-surface px-page-margin pt-gutter-xl text-inverse-on-surface md:mx-0 md:mt-0 md:overflow-hidden md:rounded-base md:px-gutter-xl md:pt-section">
+        <Typography as="h1" variant="display" data-testid="season-name">
+          {seasonName(profile, language)}
+        </Typography>
+        <DrapeStrip
+          colors={profile.palette.slice(0, 6).map((c) => c.hex)}
+          className="-mx-page-margin h-16 md:-mx-gutter-xl md:h-20"
+        />
+      </header>
       <Breakdown
         key={`${profile.id}-${profile.breakdown.looks_right}`}
         breakdown={profile.breakdown}

@@ -8,13 +8,13 @@ type Props = {
   (
     | { variant: "display"; size?: "lg" | "md" | "sm" }
     | { variant: "body"; size?: "lg" | "md" }
-    | { variant: "label"; mono?: boolean }
+    | { variant: "label"; numeric?: boolean }
   );
 
 const DISPLAY = {
   lg: "font-display text-display-lg-mobile md:text-display-lg",
   md: "font-display text-headline-md",
-  sm: "font-display text-title-md",
+  sm: "text-title-md",
 } as const;
 
 const BODY = {
@@ -29,9 +29,10 @@ const DEFAULT_TAG = {
 } as const;
 
 /**
- * display: Space Grotesk headlines (lg = page title, md = section, sm = item).
- * body: Instrument Sans copy. label: uppercase tracked index headers; `mono` switches to
- * Space Mono for hex codes and percentages (tabular figures).
+ * display: Noto Serif Display headlines (lg = page title, md = section); sm is the item heading,
+ * set in the sans. Mark one word of a headline with `<em className="italic text-secondary">`.
+ * body: Be Vietnam Pro copy. label: uppercase tracked index headers; `numeric` keeps the
+ * label size with tabular figures for hex codes and percentages.
  */
 export function Typography(props: Props) {
   let style: string;
@@ -45,9 +46,9 @@ export function Typography(props: Props) {
     style = BODY[size];
     rest = others;
   } else {
-    const { variant, mono, ...others } = props;
-    style = mono
-      ? "font-mono text-label-sm uppercase tabular-nums"
+    const { variant, numeric, ...others } = props;
+    style = numeric
+      ? "text-label-sm uppercase tabular-nums text-on-surface-variant"
       : "text-label-lg uppercase text-on-surface-variant";
     rest = others;
   }
