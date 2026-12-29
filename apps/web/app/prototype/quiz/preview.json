@@ -1,0 +1,838 @@
+{
+  "results": {
+    "blue_purple/silver/burns/light/low": ["light_summer"],
+    "blue_purple/silver/burns/light/medium": ["light_summer"],
+    "blue_purple/silver/burns/light/high": ["bright_winter"],
+    "blue_purple/silver/burns/medium/low": ["soft_summer"],
+    "blue_purple/silver/burns/medium/medium": ["true_summer"],
+    "blue_purple/silver/burns/medium/high": ["bright_winter"],
+    "blue_purple/silver/burns/dark/low": ["soft_summer"],
+    "blue_purple/silver/burns/dark/medium": ["true_winter"],
+    "blue_purple/silver/burns/dark/high": ["bright_winter"],
+    "blue_purple/silver/burns_then_tans/light/low": ["light_summer"],
+    "blue_purple/silver/burns_then_tans/light/medium": ["true_summer"],
+    "blue_purple/silver/burns_then_tans/light/high": ["bright_winter"],
+    "blue_purple/silver/burns_then_tans/medium/low": ["soft_summer"],
+    "blue_purple/silver/burns_then_tans/medium/medium": ["true_summer"],
+    "blue_purple/silver/burns_then_tans/medium/high": ["bright_winter"],
+    "blue_purple/silver/burns_then_tans/dark/low": ["soft_summer"],
+    "blue_purple/silver/burns_then_tans/dark/medium": ["true_winter"],
+    "blue_purple/silver/burns_then_tans/dark/high": [
+      "bright_winter",
+      "deep_winter"
+    ],
+    "blue_purple/silver/tans/light/low": ["soft_summer"],
+    "blue_purple/silver/tans/light/medium": ["true_summer"],
+    "blue_purple/silver/tans/light/high": ["bright_winter"],
+    "blue_purple/silver/tans/medium/low": ["soft_summer"],
+    "blue_purple/silver/tans/medium/medium": ["true_winter"],
+    "blue_purple/silver/tans/medium/high": ["bright_winter"],
+    "blue_purple/silver/tans/dark/low": ["soft_summer"],
+    "blue_purple/silver/tans/dark/medium": ["deep_winter"],
+    "blue_purple/silver/tans/dark/high": ["deep_winter"],
+    "blue_purple/gold/burns/light/low": ["light_summer"],
+    "blue_purple/gold/burns/light/medium": ["light_summer"],
+    "blue_purple/gold/burns/light/high": ["bright_spring"],
+    "blue_purple/gold/burns/medium/low": ["soft_summer"],
+    "blue_purple/gold/burns/medium/medium": ["true_summer"],
+    "blue_purple/gold/burns/medium/high": ["bright_winter"],
+    "blue_purple/gold/burns/dark/low": ["soft_summer"],
+    "blue_purple/gold/burns/dark/medium": ["true_winter"],
+    "blue_purple/gold/burns/dark/high": ["bright_winter"],
+    "blue_purple/gold/burns_then_tans/light/low": [
+      "light_summer",
+      "soft_summer"
+    ],
+    "blue_purple/gold/burns_then_tans/light/medium": ["light_spring"],
+    "blue_purple/gold/burns_then_tans/light/high": ["bright_spring"],
+    "blue_purple/gold/burns_then_tans/medium/low": ["soft_summer"],
+    "blue_purple/gold/burns_then_tans/medium/medium": [
+      "true_autumn",
+      "true_summer"
+    ],
+    "blue_purple/gold/burns_then_tans/medium/high": ["bright_winter"],
+    "blue_purple/gold/burns_then_tans/dark/low": ["soft_summer"],
+    "blue_purple/gold/burns_then_tans/dark/medium": ["deep_winter"],
+    "blue_purple/gold/burns_then_tans/dark/high": ["bright_winter"],
+    "blue_purple/gold/tans/light/low": ["soft_autumn"],
+    "blue_purple/gold/tans/light/medium": ["true_spring"],
+    "blue_purple/gold/tans/light/high": ["bright_spring"],
+    "blue_purple/gold/tans/medium/low": ["soft_autumn"],
+    "blue_purple/gold/tans/medium/medium": ["true_autumn"],
+    "blue_purple/gold/tans/medium/high": ["bright_winter", "bright_spring"],
+    "blue_purple/gold/tans/dark/low": ["soft_autumn"],
+    "blue_purple/gold/tans/dark/medium": ["deep_autumn"],
+    "blue_purple/gold/tans/dark/high": ["deep_winter"],
+    "blue_purple/both/burns/light/low": ["light_summer"],
+    "blue_purple/both/burns/light/medium": ["light_summer"],
+    "blue_purple/both/burns/light/high": ["bright_winter"],
+    "blue_purple/both/burns/medium/low": ["soft_summer"],
+    "blue_purple/both/burns/medium/medium": ["true_summer"],
+    "blue_purple/both/burns/medium/high": ["bright_winter"],
+    "blue_purple/both/burns/dark/low": ["soft_summer"],
+    "blue_purple/both/burns/dark/medium": ["true_winter"],
+    "blue_purple/both/burns/dark/high": ["bright_winter"],
+    "blue_purple/both/burns_then_tans/light/low": ["light_summer"],
+    "blue_purple/both/burns_then_tans/light/medium": ["true_summer"],
+    "blue_purple/both/burns_then_tans/light/high": ["bright_winter"],
+    "blue_purple/both/burns_then_tans/medium/low": ["soft_summer"],
+    "blue_purple/both/burns_then_tans/medium/medium": [
+      "true_summer",
+      "true_winter"
+    ],
+    "blue_purple/both/burns_then_tans/medium/high": ["bright_winter"],
+    "blue_purple/both/burns_then_tans/dark/low": ["soft_summer"],
+    "blue_purple/both/burns_then_tans/dark/medium": [
+      "deep_winter",
+      "true_winter"
+    ],
+    "blue_purple/both/burns_then_tans/dark/high": ["bright_winter"],
+    "blue_purple/both/tans/light/low": ["soft_summer"],
+    "blue_purple/both/tans/light/medium": ["true_summer"],
+    "blue_purple/both/tans/light/high": ["bright_winter"],
+    "blue_purple/both/tans/medium/low": ["soft_summer"],
+    "blue_purple/both/tans/medium/medium": ["true_winter"],
+    "blue_purple/both/tans/medium/high": ["bright_winter"],
+    "blue_purple/both/tans/dark/low": ["soft_summer"],
+    "blue_purple/both/tans/dark/medium": ["deep_winter"],
+    "blue_purple/both/tans/dark/high": ["deep_winter"],
+    "green/silver/burns/light/low": ["light_summer"],
+    "green/silver/burns/light/medium": ["light_summer"],
+    "green/silver/burns/light/high": ["bright_spring"],
+    "green/silver/burns/medium/low": ["soft_summer"],
+    "green/silver/burns/medium/medium": ["true_summer"],
+    "green/silver/burns/medium/high": ["bright_winter"],
+    "green/silver/burns/dark/low": ["soft_summer"],
+    "green/silver/burns/dark/medium": ["true_winter"],
+    "green/silver/burns/dark/high": ["bright_winter"],
+    "green/silver/burns_then_tans/light/low": ["light_summer", "soft_summer"],
+    "green/silver/burns_then_tans/light/medium": ["light_spring"],
+    "green/silver/burns_then_tans/light/high": ["bright_spring"],
+    "green/silver/burns_then_tans/medium/low": ["soft_summer"],
+    "green/silver/burns_then_tans/medium/medium": [
+      "true_autumn",
+      "true_summer"
+    ],
+    "green/silver/burns_then_tans/medium/high": ["bright_winter"],
+    "green/silver/burns_then_tans/dark/low": ["soft_summer"],
+    "green/silver/burns_then_tans/dark/medium": ["deep_winter"],
+    "green/silver/burns_then_tans/dark/high": ["bright_winter"],
+    "green/silver/tans/light/low": ["soft_autumn"],
+    "green/silver/tans/light/medium": ["true_spring"],
+    "green/silver/tans/light/high": ["bright_spring"],
+    "green/silver/tans/medium/low": ["soft_autumn"],
+    "green/silver/tans/medium/medium": ["true_autumn"],
+    "green/silver/tans/medium/high": ["bright_winter", "bright_spring"],
+    "green/silver/tans/dark/low": ["soft_autumn"],
+    "green/silver/tans/dark/medium": ["deep_autumn"],
+    "green/silver/tans/dark/high": ["deep_winter"],
+    "green/gold/burns/light/low": ["soft_autumn"],
+    "green/gold/burns/light/medium": ["light_spring"],
+    "green/gold/burns/light/high": ["bright_spring"],
+    "green/gold/burns/medium/low": ["soft_autumn"],
+    "green/gold/burns/medium/medium": ["true_spring"],
+    "green/gold/burns/medium/high": ["bright_spring"],
+    "green/gold/burns/dark/low": ["soft_autumn"],
+    "green/gold/burns/dark/medium": ["true_autumn"],
+    "green/gold/burns/dark/high": ["bright_spring"],
+    "green/gold/burns_then_tans/light/low": ["soft_autumn"],
+    "green/gold/burns_then_tans/light/medium": ["true_spring"],
+    "green/gold/burns_then_tans/light/high": ["bright_spring"],
+    "green/gold/burns_then_tans/medium/low": ["soft_autumn"],
+    "green/gold/burns_then_tans/medium/medium": ["true_autumn"],
+    "green/gold/burns_then_tans/medium/high": ["bright_spring"],
+    "green/gold/burns_then_tans/dark/low": ["soft_autumn"],
+    "green/gold/burns_then_tans/dark/medium": ["deep_autumn"],
+    "green/gold/burns_then_tans/dark/high": ["deep_autumn"],
+    "green/gold/tans/light/low": ["soft_autumn"],
+    "green/gold/tans/light/medium": ["true_spring"],
+    "green/gold/tans/light/high": ["bright_spring"],
+    "green/gold/tans/medium/low": ["soft_autumn"],
+    "green/gold/tans/medium/medium": ["true_autumn"],
+    "green/gold/tans/medium/high": ["bright_spring"],
+    "green/gold/tans/dark/low": ["soft_autumn", "deep_autumn"],
+    "green/gold/tans/dark/medium": ["deep_autumn"],
+    "green/gold/tans/dark/high": ["deep_autumn"],
+    "green/both/burns/light/low": ["light_summer"],
+    "green/both/burns/light/medium": ["light_spring"],
+    "green/both/burns/light/high": ["bright_spring"],
+    "green/both/burns/medium/low": ["soft_autumn"],
+    "green/both/burns/medium/medium": ["true_spring"],
+    "green/both/burns/medium/high": ["bright_spring"],
+    "green/both/burns/dark/low": ["soft_autumn"],
+    "green/both/burns/dark/medium": ["true_autumn"],
+    "green/both/burns/dark/high": ["bright_winter", "bright_spring"],
+    "green/both/burns_then_tans/light/low": ["soft_autumn"],
+    "green/both/burns_then_tans/light/medium": ["light_spring"],
+    "green/both/burns_then_tans/light/high": ["bright_spring"],
+    "green/both/burns_then_tans/medium/low": ["soft_autumn"],
+    "green/both/burns_then_tans/medium/medium": ["true_autumn"],
+    "green/both/burns_then_tans/medium/high": ["bright_spring"],
+    "green/both/burns_then_tans/dark/low": ["soft_autumn"],
+    "green/both/burns_then_tans/dark/medium": ["deep_autumn"],
+    "green/both/burns_then_tans/dark/high": ["bright_winter", "deep_autumn"],
+    "green/both/tans/light/low": ["soft_autumn"],
+    "green/both/tans/light/medium": ["true_spring"],
+    "green/both/tans/light/high": ["bright_spring"],
+    "green/both/tans/medium/low": ["soft_autumn"],
+    "green/both/tans/medium/medium": ["true_autumn"],
+    "green/both/tans/medium/high": ["bright_spring"],
+    "green/both/tans/dark/low": ["soft_autumn"],
+    "green/both/tans/dark/medium": ["deep_autumn"],
+    "green/both/tans/dark/high": ["deep_autumn"],
+    "mixed/silver/burns/light/low": ["light_summer"],
+    "mixed/silver/burns/light/medium": ["light_summer"],
+    "mixed/silver/burns/light/high": ["bright_winter"],
+    "mixed/silver/burns/medium/low": ["soft_summer"],
+    "mixed/silver/burns/medium/medium": ["true_summer"],
+    "mixed/silver/burns/medium/high": ["bright_winter"],
+    "mixed/silver/burns/dark/low": ["soft_summer"],
+    "mixed/silver/burns/dark/medium": ["true_winter"],
+    "mixed/silver/burns/dark/high": ["bright_winter"],
+    "mixed/silver/burns_then_tans/light/low": ["light_summer"],
+    "mixed/silver/burns_then_tans/light/medium": ["true_summer"],
+    "mixed/silver/burns_then_tans/light/high": ["bright_winter"],
+    "mixed/silver/burns_then_tans/medium/low": ["soft_summer"],
+    "mixed/silver/burns_then_tans/medium/medium": [
+      "true_summer",
+      "true_winter"
+    ],
+    "mixed/silver/burns_then_tans/medium/high": ["bright_winter"],
+    "mixed/silver/burns_then_tans/dark/low": ["soft_summer"],
+    "mixed/silver/burns_then_tans/dark/medium": ["deep_winter", "true_winter"],
+    "mixed/silver/burns_then_tans/dark/high": ["bright_winter"],
+    "mixed/silver/tans/light/low": ["soft_summer"],
+    "mixed/silver/tans/light/medium": ["true_summer"],
+    "mixed/silver/tans/light/high": ["bright_winter"],
+    "mixed/silver/tans/medium/low": ["soft_summer"],
+    "mixed/silver/tans/medium/medium": ["true_winter"],
+    "mixed/silver/tans/medium/high": ["bright_winter"],
+    "mixed/silver/tans/dark/low": ["soft_summer"],
+    "mixed/silver/tans/dark/medium": ["deep_winter"],
+    "mixed/silver/tans/dark/high": ["deep_winter"],
+    "mixed/gold/burns/light/low": ["light_summer"],
+    "mixed/gold/burns/light/medium": ["light_spring"],
+    "mixed/gold/burns/light/high": ["bright_spring"],
+    "mixed/gold/burns/medium/low": ["soft_autumn"],
+    "mixed/gold/burns/medium/medium": ["true_spring"],
+    "mixed/gold/burns/medium/high": ["bright_spring"],
+    "mixed/gold/burns/dark/low": ["soft_autumn"],
+    "mixed/gold/burns/dark/medium": ["true_autumn"],
+    "mixed/gold/burns/dark/high": ["bright_winter", "bright_spring"],
+    "mixed/gold/burns_then_tans/light/low": ["soft_autumn"],
+    "mixed/gold/burns_then_tans/light/medium": ["light_spring"],
+    "mixed/gold/burns_then_tans/light/high": ["bright_spring"],
+    "mixed/gold/burns_then_tans/medium/low": ["soft_autumn"],
+    "mixed/gold/burns_then_tans/medium/medium": ["true_autumn"],
+    "mixed/gold/burns_then_tans/medium/high": ["bright_spring"],
+    "mixed/gold/burns_then_tans/dark/low": ["soft_autumn"],
+    "mixed/gold/burns_then_tans/dark/medium": ["deep_autumn"],
+    "mixed/gold/burns_then_tans/dark/high": ["bright_winter", "deep_autumn"],
+    "mixed/gold/tans/light/low": ["soft_autumn"],
+    "mixed/gold/tans/light/medium": ["true_spring"],
+    "mixed/gold/tans/light/high": ["bright_spring"],
+    "mixed/gold/tans/medium/low": ["soft_autumn"],
+    "mixed/gold/tans/medium/medium": ["true_autumn"],
+    "mixed/gold/tans/medium/high": ["bright_spring"],
+    "mixed/gold/tans/dark/low": ["soft_autumn"],
+    "mixed/gold/tans/dark/medium": ["deep_autumn"],
+    "mixed/gold/tans/dark/high": ["deep_autumn"],
+    "mixed/both/burns/light/low": ["light_summer"],
+    "mixed/both/burns/light/medium": ["light_summer"],
+    "mixed/both/burns/light/high": ["bright_spring"],
+    "mixed/both/burns/medium/low": ["soft_summer"],
+    "mixed/both/burns/medium/medium": ["true_summer"],
+    "mixed/both/burns/medium/high": ["bright_winter"],
+    "mixed/both/burns/dark/low": ["soft_summer"],
+    "mixed/both/burns/dark/medium": ["true_winter"],
+    "mixed/both/burns/dark/high": ["bright_winter"],
+    "mixed/both/burns_then_tans/light/low": ["light_summer", "soft_summer"],
+    "mixed/both/burns_then_tans/light/medium": ["light_spring"],
+    "mixed/both/burns_then_tans/light/high": ["bright_spring"],
+    "mixed/both/burns_then_tans/medium/low": ["soft_summer"],
+    "mixed/both/burns_then_tans/medium/medium": ["true_autumn", "true_summer"],
+    "mixed/both/burns_then_tans/medium/high": ["bright_winter"],
+    "mixed/both/burns_then_tans/dark/low": ["soft_summer"],
+    "mixed/both/burns_then_tans/dark/medium": ["deep_winter"],
+    "mixed/both/burns_then_tans/dark/high": ["bright_winter"],
+    "mixed/both/tans/light/low": ["soft_autumn"],
+    "mixed/both/tans/light/medium": ["true_spring"],
+    "mixed/both/tans/light/high": ["bright_spring"],
+    "mixed/both/tans/medium/low": ["soft_autumn"],
+    "mixed/both/tans/medium/medium": ["true_autumn"],
+    "mixed/both/tans/medium/high": ["bright_winter", "bright_spring"],
+    "mixed/both/tans/dark/low": ["soft_autumn"],
+    "mixed/both/tans/dark/medium": ["deep_autumn"],
+    "mixed/both/tans/dark/high": ["deep_winter"]
+  },
+  "palettes": {
+    "light_spring": {
+      "name": "Light Spring",
+      "colors": [
+        {
+          "name": "Warm Peach",
+          "hex": "#F6B38A"
+        },
+        {
+          "name": "Light Coral",
+          "hex": "#FF8F7A"
+        },
+        {
+          "name": "Buttercream",
+          "hex": "#F6D87A"
+        },
+        {
+          "name": "Warm Mint",
+          "hex": "#A8DCC0"
+        },
+        {
+          "name": "Warm Pink",
+          "hex": "#F7A8B8"
+        },
+        {
+          "name": "Apple Green",
+          "hex": "#A8C97F"
+        },
+        {
+          "name": "Ivory Cream",
+          "hex": "#FFF1D6"
+        },
+        {
+          "name": "Camel",
+          "hex": "#C9A36A"
+        },
+        {
+          "name": "Light Aqua",
+          "hex": "#67BDE0"
+        },
+        {
+          "name": "Warm Light Gray",
+          "hex": "#CFC3B4"
+        }
+      ]
+    },
+    "true_spring": {
+      "name": "True Spring",
+      "colors": [
+        {
+          "name": "Coral",
+          "hex": "#F0664B"
+        },
+        {
+          "name": "Golden Yellow",
+          "hex": "#F5C542"
+        },
+        {
+          "name": "Kelly Green",
+          "hex": "#4CAF50"
+        },
+        {
+          "name": "Warm Turquoise",
+          "hex": "#2FBFB0"
+        },
+        {
+          "name": "Tomato Red",
+          "hex": "#E94B35"
+        },
+        {
+          "name": "Warm Cream",
+          "hex": "#FFF4D6"
+        },
+        {
+          "name": "Camel",
+          "hex": "#C49A5E"
+        },
+        {
+          "name": "Golden Brown",
+          "hex": "#8A5A30"
+        },
+        {
+          "name": "Tangerine",
+          "hex": "#F58231"
+        },
+        {
+          "name": "Leaf Green",
+          "hex": "#7FBF3F"
+        }
+      ]
+    },
+    "bright_spring": {
+      "name": "Bright Spring",
+      "colors": [
+        {
+          "name": "Hot Coral",
+          "hex": "#FF5E4D"
+        },
+        {
+          "name": "Turquoise",
+          "hex": "#00B8C8"
+        },
+        {
+          "name": "Vivid Yellow",
+          "hex": "#FFD400"
+        },
+        {
+          "name": "Poppy Red",
+          "hex": "#EE3A2F"
+        },
+        {
+          "name": "Hot Pink",
+          "hex": "#FF3D8B"
+        },
+        {
+          "name": "Clear Emerald",
+          "hex": "#1FB872"
+        },
+        {
+          "name": "Bright Cream",
+          "hex": "#FFF7E8"
+        },
+        {
+          "name": "Camel",
+          "hex": "#C99A5E"
+        },
+        {
+          "name": "Clear Navy",
+          "hex": "#1F3A66"
+        },
+        {
+          "name": "Chartreuse",
+          "hex": "#C6E33C"
+        }
+      ]
+    },
+    "light_summer": {
+      "name": "Light Summer",
+      "colors": [
+        {
+          "name": "Powder Blue",
+          "hex": "#A9C6DE"
+        },
+        {
+          "name": "Soft Pink",
+          "hex": "#E9B7C7"
+        },
+        {
+          "name": "Rosewater",
+          "hex": "#DFA0B6"
+        },
+        {
+          "name": "Seafoam",
+          "hex": "#A6CFC4"
+        },
+        {
+          "name": "Cool Lavender",
+          "hex": "#B7A7D8"
+        },
+        {
+          "name": "Blue Gray",
+          "hex": "#8DA0B6"
+        },
+        {
+          "name": "Soft White",
+          "hex": "#F2F3F5"
+        },
+        {
+          "name": "Dove Gray",
+          "hex": "#A9ACB0"
+        },
+        {
+          "name": "Cool Light Gray",
+          "hex": "#C9CBD1"
+        },
+        {
+          "name": "Soft Navy",
+          "hex": "#4A5B7A"
+        },
+        {
+          "name": "Cool Taupe",
+          "hex": "#B0A6A0"
+        }
+      ]
+    },
+    "true_summer": {
+      "name": "True Summer",
+      "colors": [
+        {
+          "name": "Slate Blue",
+          "hex": "#667FA3"
+        },
+        {
+          "name": "Mauve",
+          "hex": "#A9788A"
+        },
+        {
+          "name": "Soft Teal",
+          "hex": "#4F9C9A"
+        },
+        {
+          "name": "Rose Pink",
+          "hex": "#C9869A"
+        },
+        {
+          "name": "Soft Plum",
+          "hex": "#8A6585"
+        },
+        {
+          "name": "Sea Green",
+          "hex": "#5F9B89"
+        },
+        {
+          "name": "Pewter",
+          "hex": "#8B8F96"
+        },
+        {
+          "name": "Soft Navy",
+          "hex": "#384B66"
+        },
+        {
+          "name": "Taupe-Gray",
+          "hex": "#9A9088"
+        },
+        {
+          "name": "Cool White",
+          "hex": "#F4F5F5"
+        },
+        {
+          "name": "Soft Burgundy",
+          "hex": "#7B2B45"
+        }
+      ]
+    },
+    "soft_summer": {
+      "name": "Soft Summer",
+      "colors": [
+        {
+          "name": "Dusty Rose",
+          "hex": "#C894A0"
+        },
+        {
+          "name": "Sage Green",
+          "hex": "#97A78E"
+        },
+        {
+          "name": "Mauve",
+          "hex": "#A88098"
+        },
+        {
+          "name": "Grayed Blue",
+          "hex": "#7E93A8"
+        },
+        {
+          "name": "Smoky Teal",
+          "hex": "#6F9C9A"
+        },
+        {
+          "name": "Soft Mauve",
+          "hex": "#A98998"
+        },
+        {
+          "name": "Greige",
+          "hex": "#ABA496"
+        },
+        {
+          "name": "Soft Taupe",
+          "hex": "#9C9082"
+        },
+        {
+          "name": "Dove Gray",
+          "hex": "#AEB0AC"
+        },
+        {
+          "name": "Denim Blue",
+          "hex": "#62788F"
+        },
+        {
+          "name": "Muted Plum",
+          "hex": "#6E4F63"
+        },
+        {
+          "name": "Slate",
+          "hex": "#55606B"
+        }
+      ]
+    },
+    "soft_autumn": {
+      "name": "Soft Autumn",
+      "colors": [
+        {
+          "name": "Olive",
+          "hex": "#7C7A4A"
+        },
+        {
+          "name": "Camel",
+          "hex": "#B88957"
+        },
+        {
+          "name": "Dusty Teal",
+          "hex": "#5E8C86"
+        },
+        {
+          "name": "Sage Green",
+          "hex": "#8C9A6E"
+        },
+        {
+          "name": "Warm Taupe",
+          "hex": "#A8927A"
+        },
+        {
+          "name": "Oyster",
+          "hex": "#E7D8C3"
+        },
+        {
+          "name": "Soft Brown",
+          "hex": "#8A6E54"
+        },
+        {
+          "name": "Oatmeal",
+          "hex": "#D8C9AC"
+        },
+        {
+          "name": "Terracotta",
+          "hex": "#C97064"
+        }
+      ]
+    },
+    "true_autumn": {
+      "name": "True Autumn",
+      "colors": [
+        {
+          "name": "Rust",
+          "hex": "#A8542E"
+        },
+        {
+          "name": "Copper",
+          "hex": "#B46A32"
+        },
+        {
+          "name": "Olive",
+          "hex": "#6B7134"
+        },
+        {
+          "name": "Mustard",
+          "hex": "#C99718"
+        },
+        {
+          "name": "Warm Teal",
+          "hex": "#356F64"
+        },
+        {
+          "name": "Pumpkin",
+          "hex": "#D2761E"
+        },
+        {
+          "name": "Chocolate Brown",
+          "hex": "#5A3D26"
+        },
+        {
+          "name": "Golden Tan",
+          "hex": "#C78F4E"
+        },
+        {
+          "name": "Warm Cream",
+          "hex": "#F2E1C2"
+        },
+        {
+          "name": "Brick Red",
+          "hex": "#9B3A2E"
+        },
+        {
+          "name": "Forest Green",
+          "hex": "#2F5D3A"
+        }
+      ]
+    },
+    "deep_autumn": {
+      "name": "Deep Autumn",
+      "colors": [
+        {
+          "name": "Brick Red",
+          "hex": "#8E2F27"
+        },
+        {
+          "name": "Chocolate",
+          "hex": "#4A2C1D"
+        },
+        {
+          "name": "Dark Olive",
+          "hex": "#4B4F26"
+        },
+        {
+          "name": "Burnt Orange",
+          "hex": "#B24A24"
+        },
+        {
+          "name": "Forest",
+          "hex": "#24422C"
+        },
+        {
+          "name": "Amber Gold",
+          "hex": "#C78319"
+        },
+        {
+          "name": "Dark Chocolate",
+          "hex": "#3A2818"
+        },
+        {
+          "name": "Warm Charcoal",
+          "hex": "#3A332C"
+        },
+        {
+          "name": "Warm Sand",
+          "hex": "#E8D4B0"
+        },
+        {
+          "name": "Deep Camel",
+          "hex": "#8C6A3F"
+        },
+        {
+          "name": "Warm Burgundy",
+          "hex": "#6B1F2E"
+        },
+        {
+          "name": "Dark Teal",
+          "hex": "#0A5B5A"
+        }
+      ]
+    },
+    "deep_winter": {
+      "name": "Deep Winter",
+      "colors": [
+        {
+          "name": "Cool Burgundy",
+          "hex": "#5C0F27"
+        },
+        {
+          "name": "Deep Emerald",
+          "hex": "#06553F"
+        },
+        {
+          "name": "True Red",
+          "hex": "#B00030"
+        },
+        {
+          "name": "Cool Espresso",
+          "hex": "#2B2529"
+        },
+        {
+          "name": "Dark Navy",
+          "hex": "#10203F"
+        },
+        {
+          "name": "Black",
+          "hex": "#000000"
+        },
+        {
+          "name": "Charcoal",
+          "hex": "#27282B"
+        },
+        {
+          "name": "True White",
+          "hex": "#FFFFFF"
+        },
+        {
+          "name": "Deep Plum",
+          "hex": "#4A1E45"
+        },
+        {
+          "name": "Forest Green",
+          "hex": "#10402C"
+        },
+        {
+          "name": "Icy Blue",
+          "hex": "#C9DCEA"
+        }
+      ]
+    },
+    "true_winter": {
+      "name": "True Winter",
+      "colors": [
+        {
+          "name": "True Red",
+          "hex": "#C4002F"
+        },
+        {
+          "name": "True Blue",
+          "hex": "#0047AB"
+        },
+        {
+          "name": "Cool Emerald",
+          "hex": "#0A8254"
+        },
+        {
+          "name": "Fuchsia",
+          "hex": "#C81F7A"
+        },
+        {
+          "name": "Icy Pink",
+          "hex": "#F2C9DA"
+        },
+        {
+          "name": "Black",
+          "hex": "#000000"
+        },
+        {
+          "name": "Pure White",
+          "hex": "#FFFFFF"
+        },
+        {
+          "name": "True Gray",
+          "hex": "#8C8E90"
+        },
+        {
+          "name": "Navy",
+          "hex": "#14203C"
+        },
+        {
+          "name": "Cool Burgundy",
+          "hex": "#6B0F2B"
+        }
+      ]
+    },
+    "bright_winter": {
+      "name": "Bright Winter",
+      "colors": [
+        {
+          "name": "Hot Pink",
+          "hex": "#FF2D95"
+        },
+        {
+          "name": "Electric Blue",
+          "hex": "#0066FF"
+        },
+        {
+          "name": "True Red",
+          "hex": "#D6172A"
+        },
+        {
+          "name": "Emerald",
+          "hex": "#009B72"
+        },
+        {
+          "name": "Bright Purple",
+          "hex": "#6A1FC8"
+        },
+        {
+          "name": "Bright White",
+          "hex": "#FFFFFF"
+        },
+        {
+          "name": "Black",
+          "hex": "#000000"
+        },
+        {
+          "name": "Navy",
+          "hex": "#101C42"
+        },
+        {
+          "name": "Bright Turquoise",
+          "hex": "#00C2CB"
+        },
+        {
+          "name": "Lemon Yellow",
+          "hex": "#F4E04D"
+        }
+      ]
+    }
+  }
+}

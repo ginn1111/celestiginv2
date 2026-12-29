@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T17:25:44.566Z",
+  "title": "Design System: lumigin Portrait Studio",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "canonical": "#052b56",
+        "role": "primary",
+        "displayName": "Cobalt Studio",
+        "tonalRamp": [
+          "#020b1b",
+          "#0a2648",
+          "#214673",
+          "#426898",
+          "#648cbe",
+          "#92b0d8",
+          "#c6d6eb",
+          "#e9eff7"
+        ]
+      },
+      "secondary": {
+        "canonical": "#924c0b",
+        "role": "secondary",
+        "displayName": "Warm Amber",
+        "tonalRamp": [
+          "#1b0400",
+          "#451600",
+          "#722e00",
+          "#975114",
+          "#be753d",
+          "#d9a078",
+          "#edcdb8",
+          "#f8ece4"
+        ]
+      },
+      "background": {
+        "canonical": "#fbf9f4",
+        "role": "neutral",
+        "displayName": "Bone paper",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#272623",
+          "#464541",
+          "#686662",
+          "#8b8984",
+          "#afaeaa",
+          "#d5d4d2",
+          "#efeeee"
+        ]
+      },
+      "on-surface": {
+        "canonical": "#1b1c19",
+        "role": "neutral",
+        "displayName": "Carbon ink",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262724",
+          "#444542",
+          "#656763",
+          "#888a86",
+          "#adaeab",
+          "#d4d4d3",
+          "#eee"
+        ]
+      },
+      "on-primary": {
+        "canonical": "#ffffff",
+        "role": "neutral",
+        "displayName": "White",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666",
+          "#898989",
+          "#aeaeae",
+          "#d4d4d4",
+          "#eee"
+        ]
+      },
+      "surface-container-low": {
+        "canonical": "#f5f3ee",
+        "role": "neutral",
+        "displayName": "Warm grey",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#272623",
+          "#464541",
+          "#686662",
+          "#8b8984",
+          "#afaeaa",
+          "#d5d4d2",
+          "#efeeee"
+        ]
+      },
+      "outline-variant": {
+        "canonical": "#c4c6d0",
+        "role": "neutral",
+        "displayName": "Cool grey",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#25262c",
+          "#43444d",
+          "#64656e",
+          "#878992",
+          "#acadb5",
+          "#d3d4d8",
+          "#eeeef0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Space Grotesk",
+        "purpose": "Headings"
+      },
+      "body": {
+        "displayName": "Instrument Sans",
+        "purpose": "Copy"
+      },
+      "code": {
+        "displayName": "Space Mono",
+        "purpose": "Hex and counters"
+      }
+    },
+    "motion": [
+      {
+        "name": "swatch",
+        "value": "200ms ease",
+        "purpose": "Change season colors unless reduced motion is enabled."
+      },
+      {
+        "name": "season-arrive",
+        "value": "440ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Raise the result or tie heading when motion is allowed."
+      },
+      {
+        "name": "sample-arrive",
+        "value": "320ms ease-out",
+        "purpose": "Raise labels and colors after 100ms with 40ms between items."
+      },
+      {
+        "name": "sample-open",
+        "value": "420ms cubic-bezier(0.18, 0.76, 0.22, 1)",
+        "purpose": "Reveal each color from the top alongside its label unless reduced motion is requested."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-max",
+        "value": "370px"
+      },
+      {
+        "name": "contained",
+        "value": "500px"
+      },
+      {
+        "name": "wide-palette",
+        "value": "650px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Advance after choosing an answer.",
+      "html": "<button class=\"ds-control\" >Next</button>",
+      "css": ".ds-control{box-sizing:border-box;border:0;background:transparent;color:#1b1c19;padding:0;font:400 16px/24px \"Instrument Sans\",\"Be Vietnam Pro\",sans-serif;min-height:48px;border-radius:2px;padding:8px 24px;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border:1px solid #052b56;background:#052b56;color:white}.ds-control:hover,.ds-control:active{background:#924c0b;color:white;border-color:#924c0b}.ds-control:focus-visible{outline:2px solid #052b56;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Revisit an answer.",
+      "html": "<button class=\"ds-control\" >Back</button>",
+      "css": ".ds-control{box-sizing:border-box;border:0;background:transparent;color:#1b1c19;padding:0;font:400 16px/24px \"Instrument Sans\",\"Be Vietnam Pro\",sans-serif;min-height:48px;border-radius:2px;padding:8px 24px;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border:1px solid #747780}.ds-control:hover,.ds-control:active{background:white;border-color:#052b56}.ds-control:focus-visible{outline:2px solid #052b56;outline-offset:2px}"
+    },
+    {
+      "name": "Next season",
+      "kind": "nav",
+      "refersTo": "paging-arrow",
+      "description": "Page through seasons.",
+      "html": "<button class=\"ds-control\" aria-label=\"Next season\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14m0 0-5-5m5 5-5 5\"/></svg></button>",
+      "css": ".ds-control{border:0;width:44px;height:44px;display:grid;place-items:center;background:transparent;color:#052b56}.ds-control:hover,.ds-control:active{background:#052b56;color:white}.ds-control:focus-visible{outline:2px solid #052b56;outline-offset:2px}"
+    },
+    {
+      "name": "Color readout",
+      "kind": "custom",
+      "refersTo": "readout",
+      "description": "Show the selected name and code.",
+      "html": "<div class=\"ds-readout\" role=\"status\">Olive <small>#7C7A4A</small></div>",
+      "css": ".ds-readout{width:fit-content;background:#fbf9f4;color:#1b1c19;padding:8px 12px;font:400 14px/1.5 \"Instrument Sans\",sans-serif}.ds-readout small{font:400 12px/16px \"Space Mono\",monospace;color:#924c0b}"
+    },
+    {
+      "name": "Soft Autumn swatches",
+      "kind": "custom",
+      "description": "Select a seasonal color beside the portrait.",
+      "html": "<div class=\"ds-swatches\"><button aria-pressed=\"true\" aria-label=\"Olive #7C7A4A\" style=\"background-color:#7C7A4A\"></button><button aria-pressed=\"false\" aria-label=\"Camel #B88957\" style=\"background-color:#B88957\"></button><button aria-pressed=\"false\" aria-label=\"Dusty Teal #5E8C86\" style=\"background-color:#5E8C86\"></button><button aria-pressed=\"false\" aria-label=\"Sage Green #8C9A6E\" style=\"background-color:#8C9A6E\"></button><button aria-pressed=\"false\" aria-label=\"Warm Taupe #A8927A\" style=\"background-color:#A8927A\"></button><button aria-pressed=\"false\" aria-label=\"Oyster #E7D8C3\" style=\"background-color:#E7D8C3\"></button><button aria-pressed=\"false\" aria-label=\"Soft Brown #8A6E54\" style=\"background-color:#8A6E54\"></button><button aria-pressed=\"false\" aria-label=\"Oatmeal #D8C9AC\" style=\"background-color:#D8C9AC\"></button><button aria-pressed=\"false\" aria-label=\"Terracotta #C97064\" style=\"background-color:#C97064\"></button></div>",
+      "css": ".ds-swatches{display:flex;flex-direction:column;width:72px;height:403px}.ds-swatches button{border:none;flex:1;transition:background-color .2s}.ds-swatches button:is(:active,:hover,:focus-visible,[aria-pressed=true]){outline:2px solid white;outline-offset:-4px;box-shadow:inset 0 0 0 5px #052b56}@media(prefers-reduced-motion:reduce){.ds-swatches button{transition:none}}"
+    },
+    {
+      "name": "Selected answer",
+      "kind": "card",
+      "refersTo": "answer-selected",
+      "description": "Show the selected metal.",
+      "html": "<button class=\"ds-control\" aria-pressed=\"true\"><span class=\"ds-gold\"></span>Gold<span class=\"ds-dot\"></span></button>",
+      "css": ".ds-control{box-sizing:border-box;display:flex;align-items:center;gap:16px;width:100%;font:400 16px/24px \"Instrument Sans\",sans-serif;border-radius:2px;padding:7px 12px 7px 7px;background:#f5f3ee;color:#052b56;border:1px solid #052b56;box-shadow:0 0 0 1px #052b56}.ds-control:hover,.ds-control:active{border-color:#052b56}.ds-gold{width:48px;height:42px;background:linear-gradient(120deg,#976329,#ffe6a3,#b58138,#fae0a5,#975b23)}.ds-dot{box-sizing:border-box;margin-left:auto;width:16px;height:16px;border-radius:100%;border:1px solid #052b56;background:#052b56;box-shadow:inset 0 0 0 3px #fbf9f4}.ds-control:focus-visible{outline:2px solid #052b56;outline-offset:2px}@media(min-width:768px){.ds-control{padding:9px 12px 9px 9px}}"
+    },
+    {
+      "name": "Soft Autumn result",
+      "kind": "custom",
+      "refersTo": "result-palette",
+      "description": "Nine named colors in three balanced rows.",
+      "html": "<ul class=\"ds-samples\"><li><div style=\"background:#7C7A4A\"></div>Olive</li><li><div style=\"background:#B88957\"></div>Camel</li><li><div style=\"background:#5E8C86\"></div>Dusty Teal</li><li><div style=\"background:#8C9A6E\"></div>Sage Green</li><li><div style=\"background:#A8927A\"></div>Warm Taupe</li><li><div style=\"background:#E7D8C3\"></div>Oyster</li><li><div style=\"background:#8A6E54\"></div>Soft Brown</li><li><div style=\"background:#D8C9AC\"></div>Oatmeal</li><li><div style=\"background:#C97064\"></div>Terracotta</li></ul>",
+      "css": ".ds-samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;background:#f5f3ee;color:#1b1c19;list-style:none;margin:auto;max-width:720px;padding:0;text-align:center;font:400 14px/18px \"Instrument Sans\",\"Be Vietnam Pro\",sans-serif}.ds-samples li{text-wrap:balance;overflow-wrap:anywhere}.ds-samples div{box-sizing:border-box;height:clamp(66px,11svh,112px);margin-bottom:6px;border:1px solid rgb(27 28 25 / 12%);border-radius:2px}@media(min-width:650px){.ds-samples{gap:22px 12px}.ds-samples div{height:clamp(94px,15svh,154px)}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Portrait Studio",
+    "overview": "The same studio portrait stays in view as shoppers browse seasonal colors. A vertical strip of swatches touches the edge of the photograph.\n\nEach question pairs two photographs for comparison. The jewelry question repeats the same portrait above silver and gold bands. The result gives each color a name and a place in a balanced grid.",
+    "keyCharacteristics": [
+      "Warm paper and fine rules",
+      "A fixed portrait beside changing swatches",
+      "Compact monospaced counts and color codes"
+    ],
+    "rules": [
+      {
+        "name": "The Portrait Rule",
+        "body": "Keep the portrait and crop identical across both metal samples. Change only the band below the face.",
+        "section": "colors"
+      }
+    ],
+    "dos": ["Do keep the 2px keyboard focus outline visible on controls."],
+    "donts": [
+      "Don't animate swatch changes or result reveals when reduced motion is requested."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "7b5b684b3a8b6e111469a0308bfed3e4cd24ba050a75323a1ca86ff2ebaf8fa0"
+  }
+}

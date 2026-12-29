@@ -94,3 +94,7 @@ Ports exist only where something varies. Catalog and stylists query our own Post
 | `tests/` | pytest; one test file per module interface; `conftest.py` has the Postgres fixtures | exists |
 | `tests/celes/` | Agent tests; run by `make verify-agent` | exists |
 | `Dockerfile` | `dev` stage for Compose; `prod` (last) stage for Render | exists |
+
+### Quiz prototype
+
+Development route `/prototype/quiz` previews the landing page, five questions and season palettes without profile writes. Refresh the scoring snapshot after quiz or palette changes with `cd apps/api && uv run ../../scripts/quiz-preview.py && cd ../web && pnpm exec prettier --write app/prototype/quiz/preview.json`.
